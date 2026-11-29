@@ -135,5 +135,15 @@ document.getElementById("checkout").addEventListener("click",()=>{
 });
 search.addEventListener("input",draw);
 document.getElementById("year").textContent=new Date().getFullYear();
+// Start a completely fresh order whenever the website is opened or restored.
+function resetOrderForNewVisit(){
+ cart=[];
+ orderMode="Dining";
+ selectedTable="";
+ document.querySelectorAll(".table-mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="Dining"));
+ renderOrderChoices();
+ drawCart();
+}
+window.addEventListener("pageshow",resetOrderForNewVisit);
 draw();drawCart();
 </script></body></html>
