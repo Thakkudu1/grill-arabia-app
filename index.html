@@ -45,7 +45,7 @@
 #top-table-panel{max-width:760px;margin-left:auto!important;margin-right:auto!important}
 #top-table-panel .table-order-tables{grid-template-columns:repeat(7,minmax(0,1fr))}
 #top-table-panel .table-choice{min-height:54px;font-size:15px;border-radius:5px}
-#top-table-panel .table-choice.active{box-shadow:0 0 0 2px #f4b52c66}
+#top-table-panel .table-choice{background:#292722;border-color:#5a554a;color:#d7d0c3}\n#top-table-panel .table-choice.has-order{background:var(--gold);border-color:var(--gold);color:#17130b}\n#top-table-panel .table-choice.active{box-shadow:0 0 0 3px #fff2b8,0 0 0 5px #f4b52c66}\n#top-table-panel .table-choice.has-order.active{background:#ffd45e}
 #active-table-note{font-size:12px;text-align:center}
 @media(max-width:520px){#top-table-panel .table-order-tables{grid-template-columns:repeat(4,minmax(0,1fr))}#top-table-panel .table-choice{min-height:50px}}
 </style></head><body>
@@ -115,7 +115,7 @@ function drawCart(){
  document.getElementById("cart-lines").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><span>'+x.name+'<small>'+money(x.price)+' each</small></span><div class="qty"><button data-n="'+x.name+'" data-d="-1">−</button><b>'+x.qty+'</b><button data-n="'+x.name+'" data-d="1">+</button></div><strong>'+money(x.price*x.qty)+'</strong></div>').join(""):'<p class="cart-empty">Your cart is empty. Add dishes from the menu.</p>';
  document.getElementById("cart-total").textContent=money(total);
  document.getElementById("active-table-note").textContent=selectedTable?("Currently ordering for "+selectedTable+" · "+count+" item(s) selected. The order list below shows this table only."):"Choose a table. Its food items and quantities will be shown in the order list below.";
- document.querySelectorAll("[data-top-table]").forEach(b=>{const id=b.dataset.topTable;const qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);b.classList.toggle("active",id===selectedTable);b.textContent=qty?id+" · "+qty:id});
+ document.querySelectorAll("[data-top-table]").forEach(b=>{const id=b.dataset.topTable;const qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);b.classList.toggle("active",id===selectedTable);b.classList.toggle("has-order",qty>0);b.textContent=qty?id+" · "+qty:id});
  draw();
  document.querySelectorAll(".qty button").forEach(b=>b.onclick=()=>change(b.dataset.n,Number(b.dataset.d)));
 }
