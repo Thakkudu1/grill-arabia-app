@@ -40,13 +40,21 @@
  #grid .card .menu-qty button{width:40px;height:40px;font-size:26px}
  #grid .card .menu-qty b{min-width:25px;font-size:19px}
 }
+
+/* Table-wise ordering at the top of the menu */
+#top-table-panel{max-width:760px;margin-left:auto!important;margin-right:auto!important}
+#top-table-panel .table-order-tables{grid-template-columns:repeat(7,minmax(0,1fr))}
+#top-table-panel .table-choice{min-height:54px;font-size:15px;border-radius:5px}
+#top-table-panel .table-choice.active{box-shadow:0 0 0 2px #f4b52c66}
+#active-table-note{font-size:12px;text-align:center}
+@media(max-width:520px){#top-table-panel .table-order-tables{grid-template-columns:repeat(4,minmax(0,1fr))}#top-table-panel .table-choice{min-height:50px}}
 </style></head><body>
 <header class="top"><div class="wrap nav"><a class="brand" href="#"><img src="grill-arabia-logo.png" alt="Grill Arabia"><span><b>GRILL ARABIA</b><small>MANNAVANUR · THE REAL TASTE</small></span></a><nav class="links"><a href="#menu">MENU</a><a href="#about">ABOUT</a><a href="#visit">LOCATION</a><a class="pill" href="#order">ORDER NOW</a></nav></div></header>
 <main><section class="wrap hero"><div><span class="eyebrow">WELCOME TO GRILL ARABIA · POONDI</span><h1>GRILL ARABIA<br><em>Mannavanur</em></h1><p>Flame-grilled favourites, aromatic biryani, Arabian mandi, shawarma and refreshing café treats — all in one place.</p><a class="btn" href="#menu">DISCOVER OUR MENU&nbsp; ↘</a></div><div class="hero-pic"><img src="grill-arabia-hero.png" alt="Grill Arabia signature food"><div class="stamp">THE REAL TASTE<br>OF GRILL ARABIA</div></div></section>
 <div class="ticker">✦ BIRYANI　 ✦ MANDI　 ✦ ALFAHAM　 ✦ SHAWARMA　 ✦ GRILL　 ✦ BURGERS　 ✦ FRESH JUICES</div>
 <section class="wrap intro"><span class="eyebrow">THE TASTE OF MANNAVANUR</span><h2>Good food. Great moments.</h2><p>From smoky charcoal grills to fragrant biryani and refreshing café favourites, explore a menu made for every craving.</p></section>
 <section class="wrap features"><div class="feature"><i>🔥</i><div><b>Flame-grilled favourites</b><small>Alfaham, tandoori and signature grills</small></div></div><div class="feature"><i>🍛</i><div><b>Arabian classics</b><small>Biryani, mandi and shawarma</small></div></div><div class="feature"><i>🥤</i><div><b>Café refreshments</b><small>Shakes, tea, lime and fresh juices</small></div></div></section>
-<section class="menu" id="menu"><div class="wrap"><div class="head"><span class="eyebrow">MADE TO BE SAVOURED</span><h2>Explore the menu</h2><p>Browse our food and café selections. Prices are in Indian Rupees.</p></div><div class="tools"><input class="search" id="search" placeholder="Search food items…" aria-label="Search menu"><div class="chips" id="chips"></div></div><div class="grid" id="grid"></div></div></section>
+<section class="menu" id="menu"><div class="wrap"><div class="head"><span class="eyebrow">MADE TO BE SAVOURED</span><h2>Explore the menu</h2><p>Browse our food and café selections. Prices are in Indian Rupees.</p></div><div class="table-order-panel" id="top-table-panel" style="margin:26px 0 18px"><div class="table-order-label">SELECT A TABLE TO START AN ORDER</div><div class="table-order-tables" id="top-table-options"><button type="button" class="table-choice" data-top-table="T1">T1</button><button type="button" class="table-choice" data-top-table="T2">T2</button><button type="button" class="table-choice" data-top-table="T3">T3</button><button type="button" class="table-choice" data-top-table="T4">T4</button><button type="button" class="table-choice" data-top-table="T5">T5</button><button type="button" class="table-choice" data-top-table="T6">T6</button><button type="button" class="table-choice" data-top-table="T7">T7</button></div><div id="active-table-note" class="cart-hint" style="margin-top:12px">Choose a table. Its food items and quantities will be shown in the order list below.</div></div><div class="tools"><input class="search" id="search" placeholder="Search food items…" aria-label="Search menu"><div class="chips" id="chips"></div></div><div class="grid" id="grid"></div></div></section>
 
 <section class="cart-section" id="order"><div class="wrap"><div class="head"><span class="eyebrow">WHATSAPP ORDERING</span><h2>Your order</h2><p>Add your favourites, check the total and send your order directly to Grill Arabia.</p></div><div class="cart-box"><div class="cart-title"><span>🛒 Your Cart</span><span id="cart-count">0</span></div><div id="cart-lines"></div><div class="cart-total"><span>Subtotal</span><span id="cart-total">₹0</span></div><p class="cart-hint">Add your favourites to the cart above. Your order will be sent directly to Grill Arabia on WhatsApp.</p></div></div></section>\n<section class="wrap gallery"><div class="head"><span class="eyebrow">FROM OUR MENU</span><h2>A feast for the senses</h2><p>Arabian-inspired favourites and café classics.</p></div><div class="photos">
 <img src="https://pariwaardelightsnj.com/pluto-images/funnel/images/d92eccd5-d883-4b11-8312-6d1938d6ac46?fit=cover&h=768&w=768" alt="Chicken biryani with raita" loading="lazy">
@@ -86,7 +94,7 @@ const sections=[
 {title:"Tea",items:[["Tea",20],["Black Tea",15],["Lemon Tea",25],["Boost",30],["Overleks",30],["Coffee",25]]},
 {title:"Fresh Lime & Juices",items:[["Fresh Lime",50],["Mint Lime",60],["Ginger Lime",60],["Pineapple Juice",80],["Orange Juice",80],["Watermelon Juice",80],["Apple Juice",110],["Musambi Juice",80],["Papaya Juice",80]]}
 ];
-let active="All",cart=[],orderMode="Dining",selectedTable="";
+let active="All",cart=[],orderMode="Dining",selectedTable="";\nconst tableCarts={};
 const grid=document.getElementById("grid"),chips=document.getElementById("chips"),search=document.getElementById("search");
 const cats=["All",...sections.map(s=>s.title)];
 const money=n=>"₹"+Number(n).toLocaleString("en-IN");
@@ -98,8 +106,8 @@ function draw(){
  grid.innerHTML=list.length?list.map(s=>'<article class="card"><h3>'+s.title+'</h3>'+s.items.filter(i=>i[0].toLowerCase().includes(q)).map(i=>{const inCart=cart.find(x=>x.name===i[0]);const qty=inCart?inCart.qty:0;return '<div class="item"><span>'+i[0]+'</span><span class="price">'+money(i[1])+'</span><div class="menu-qty"><button class="menu-change" data-name="'+i[0]+'" data-price="'+i[1]+'" data-d="-1" aria-label="Remove one '+i[0]+'">−</button><b>'+qty+'</b><button class="menu-change" data-name="'+i[0]+'" data-price="'+i[1]+'" data-d="1" aria-label="Add one '+i[0]+'">+</button></div></div>'}).join("")+'</article>').join(""):'<div class="empty">No menu items found. Try another search.</div>';
  grid.querySelectorAll(".menu-change").forEach(b=>b.onclick=()=>{const d=Number(b.dataset.d);if(d>0)add(b.dataset.name,Number(b.dataset.price));else change(b.dataset.name,-1)});
 }
-function add(name,price){const found=cart.find(x=>x.name===name);if(found)found.qty++;else cart.push({name,price,qty:1});drawCart()}
-function change(name,delta){const x=cart.find(i=>i.name===name);if(!x)return;x.qty+=delta;if(x.qty<=0)cart=cart.filter(i=>i!==x);drawCart()}
+function add(name,price){if(!selectedTable){alert("Please select a table above before adding food items.");return}const found=cart.find(x=>x.name===name);if(found)found.qty++;else cart.push({name,price,qty:1});tableCarts[selectedTable]=cart;drawCart()}
+function change(name,delta){const x=cart.find(i=>i.name===name);if(!x)return;x.qty+=delta;if(x.qty<=0)cart=cart.filter(i=>i!==x);if(selectedTable)tableCarts[selectedTable]=cart;drawCart()}
 function drawCart(){
  const count=cart.reduce((n,x)=>n+x.qty,0),total=cart.reduce((n,x)=>n+x.price*x.qty,0);
  document.getElementById("cart-count").textContent=count;
@@ -108,6 +116,14 @@ function drawCart(){
  draw();
  document.querySelectorAll(".qty button").forEach(b=>b.onclick=()=>change(b.dataset.n,Number(b.dataset.d)));
 }
+function selectTopTable(id){
+ if(selectedTable)tableCarts[selectedTable]=cart;
+ orderMode="Dining";selectedTable=id;cart=tableCarts[id]||[];
+ document.querySelectorAll(".table-mode").forEach(b=>b.classList.toggle("active",b.dataset.mode==="Dining"));
+ renderOrderChoices();drawCart();
+ document.getElementById("search").focus();
+}
+document.querySelectorAll("[data-top-table]").forEach(b=>b.addEventListener("click",()=>selectTopTable(b.dataset.topTable)));
 function renderOrderChoices(){
  const parcel=orderMode==="Parcel";
  document.getElementById("table-prompt").textContent=parcel?"SELECT PARCEL":"SELECT TABLE · "+orderMode.toUpperCase();
