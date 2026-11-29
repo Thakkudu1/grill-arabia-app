@@ -16,6 +16,14 @@
  #grid .card .item>span:first-child{font-size:16px}
  #grid .card .item .price{font-size:17px}
 }
+
+.table-order-panel{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:12px}
+.table-order-label{font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--gold);margin:2px 0 10px}
+.table-order-modes,.table-order-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.table-order-tables{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:0}
+.table-mode,.table-choice{padding:12px 8px;border:1px solid #66532d;background:#24221d;color:var(--cream);font-size:12px;font-weight:900;cursor:pointer}
+.table-mode.active,.table-choice.active{background:var(--gold);border-color:var(--gold);color:#17130b}
+@media(max-width:420px){.table-order-tables{grid-template-columns:repeat(4,minmax(0,1fr))}.table-choice{padding:11px 5px}}
 </style></head><body>
 <header class="top"><div class="wrap nav"><a class="brand" href="#"><img src="grill-arabia-logo.png" alt="Grill Arabia"><span><b>GRILL ARABIA</b><small>MANNAVANUR · THE REAL TASTE</small></span></a><nav class="links"><a href="#menu">MENU</a><a href="#about">ABOUT</a><a href="#visit">LOCATION</a><a class="pill" href="#order">ORDER NOW</a></nav></div></header>
 <main><section class="wrap hero"><div><span class="eyebrow">WELCOME TO GRILL ARABIA · POONDI</span><h1>GRILL ARABIA<br><em>Mannavanur</em></h1><p>Flame-grilled favourites, aromatic biryani, Arabian mandi, shawarma and refreshing café treats — all in one place.</p><a class="btn" href="#menu">DISCOVER OUR MENU&nbsp; ↘</a></div><div class="hero-pic"><img src="grill-arabia-hero.png" alt="Grill Arabia signature food"><div class="stamp">THE REAL TASTE<br>OF GRILL ARABIA</div></div></section>
@@ -37,7 +45,16 @@
 <section class="about" id="about"><div class="wrap about-inner"><div><span class="eyebrow">WELCOME TO GRILL ARABIA</span><h2>Made for flavour lovers.</h2><p>Whether you love smoky grills, rich Arabian rice dishes, loaded shawarma or a cool drink, Grill Arabia brings a variety of favourites together in one place.</p><p>Explore the menu and visit us at Mannavanur, near the High School.</p></div><img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=85" alt="Freshly grilled food" loading="lazy"></div></section>
 <section class="wrap place" id="visit"><span class="eyebrow">COME SAY HELLO</span><h2 class="head">Visit Grill Arabia</h2><p>Grill Arabia Restaurant · Mannavanur, near High School, opposite</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Grill+Arabia+Mannavanur+Poondi">VIEW ON GOOGLE MAPS ↗</a></section></main>
 <footer class="wrap footer"><b>GRILL ARABIA MANNAVANUR</b><span>THE REAL TASTE · MANNAVANUR, POONDI</span><span>© <span id="year"></span> Grill Arabia</span></footer>
-<section class="wrap" id="checkout-bottom" style="padding:22px 0 35px;max-width:760px"><div class="order-form" style="display:block;margin:0"><input id="customer-name" class="wide" style="width:100%" placeholder="Your name" autocomplete="name" required></div><button class="checkout" id="checkout">SEND ORDER ON WHATSAPP ↗</button><p class="cart-hint">Your order opens as a pre-filled WhatsApp message to +91 8489546495. Delivery charges and final availability will be confirmed by the restaurant.</p></section>
+<section class="wrap" id="checkout-bottom" style="padding:22px 0 35px;max-width:760px">
+<div class="table-order-panel">
+ <div class="table-order-label">ORDER TYPE</div>
+ <div class="table-order-modes"><button type="button" class="table-mode active" data-mode="Dining">DINING</button><button type="button" class="table-mode" data-mode="Running Order">RUNNING ORDER</button></div>
+ <div class="table-order-label" id="table-prompt">SELECT TABLE · DINING</div>
+ <div class="table-order-tables" id="table-options"><button type="button" class="table-choice" data-table="T1">T1</button><button type="button" class="table-choice" data-table="T2">T2</button><button type="button" class="table-choice" data-table="T3">T3</button><button type="button" class="table-choice" data-table="T4">T4</button><button type="button" class="table-choice" data-table="T5">T5</button><button type="button" class="table-choice" data-table="T6">T6</button><button type="button" class="table-choice" data-table="T7">T7</button></div>
+</div>
+<div class="order-form" style="display:block;margin:14px 0 0"><input id="customer-name" class="wide" style="width:100%" placeholder="Your name" autocomplete="name" required></div>
+<button class="checkout" id="checkout">SEND ORDER ON WHATSAPP ↗</button>
+<p class="cart-hint">Your order opens as a pre-filled WhatsApp message to +91 8489546495. Delivery charges and final availability will be confirmed by the restaurant.</p></section>
 
 <script>
 const sections=[
@@ -52,7 +69,7 @@ const sections=[
 {title:"Tea",items:[["Tea",20],["Black Tea",15],["Lemon Tea",25],["Boost",30],["Overleks",30],["Coffee",25]]},
 {title:"Fresh Lime & Juices",items:[["Fresh Lime",50],["Mint Lime",60],["Ginger Lime",60],["Pineapple Juice",80],["Orange Juice",80],["Watermelon Juice",80],["Apple Juice",110],["Musambi Juice",80],["Papaya Juice",80]]}
 ];
-let active="All",cart=[];
+let active="All",cart=[],orderMode="Dining",selectedTable="";
 const grid=document.getElementById("grid"),chips=document.getElementById("chips"),search=document.getElementById("search");
 const cats=["All",...sections.map(s=>s.title)];
 const money=n=>"₹"+Number(n).toLocaleString("en-IN");
@@ -74,14 +91,24 @@ function drawCart(){
  draw();
  document.querySelectorAll(".qty button").forEach(b=>b.onclick=()=>change(b.dataset.n,Number(b.dataset.d)));
 }
+document.querySelectorAll(".table-mode").forEach(b=>b.addEventListener("click",()=>{
+ orderMode=b.dataset.mode;
+ document.querySelectorAll(".table-mode").forEach(x=>x.classList.toggle("active",x===b));
+ document.getElementById("table-prompt").textContent="SELECT TABLE · "+orderMode.toUpperCase();
+}));
+document.querySelectorAll(".table-choice").forEach(b=>b.addEventListener("click",()=>{
+ selectedTable=b.dataset.table;
+ document.querySelectorAll(".table-choice").forEach(x=>x.classList.toggle("active",x===b));
+}));
 document.getElementById("cart-lines").addEventListener("click",e=>{});
 document.getElementById("checkout").addEventListener("click",()=>{
  if(!cart.length){alert("Please add items to your cart first.");return}
  const name=document.getElementById("customer-name").value.trim();
  if(!name){alert("Please enter your name.");return}
+ if(!selectedTable){alert("Please select a table (T1–T7).");return}
  const total=cart.reduce((n,x)=>n+x.price*x.qty,0);
  const lines=cart.map(x=>"• "+x.name+" x "+x.qty+" = "+money(x.price*x.qty)).join("\n");
- const msg="*GRILL ARABIA - NEW ORDER*\n\nName: "+name+"\n\n*ORDER ITEMS*\n"+lines+"\n\n*Subtotal: "+money(total)+"*\n\nPlease confirm availability and delivery charges. Thank you!";
+ const msg="*GRILL ARABIA - NEW ORDER*\n\nOrder Type: "+orderMode+"\nTable: "+selectedTable+"\nName: "+name+"\n\n*ORDER ITEMS*\n"+lines+"\n\n*Subtotal: "+money(total)+"*\n\nPlease confirm availability. Thank you!";
  window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
 });
 search.addEventListener("input",draw);
