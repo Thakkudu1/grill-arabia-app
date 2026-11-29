@@ -58,7 +58,8 @@ function drawCart(){
  const count=cart.reduce((n,x)=>n+x.qty,0),total=cart.reduce((n,x)=>n+x.price*x.qty,0);
  document.getElementById("cart-count").textContent=count;
  document.getElementById("cart-lines").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><span>'+x.name+'<small>'+money(x.price)+' each</small></span><div class="qty"><button data-n="'+x.name+'" data-d="-1">−</button><b>'+x.qty+'</b><button data-n="'+x.name+'" data-d="1">+</button></div><strong>'+money(x.price*x.qty)+'</strong></div>').join(""):'<p class="cart-empty">Your cart is empty. Add dishes from the menu.</p>';
- document.getElementById("cart-total").textContent=money(total);\n draw();
+ document.getElementById("cart-total").textContent=money(total);
+ draw();
  document.querySelectorAll(".qty button").forEach(b=>b.onclick=()=>change(b.dataset.n,Number(b.dataset.d)));
 }
 document.getElementById("cart-lines").addEventListener("click",e=>{});
