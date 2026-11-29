@@ -92,6 +92,7 @@ const sections=[
 {title:"Sandwich",items:[["Chicken Sandwich",140],["Veg Sandwich",80],["Chicken Double",140],["Chicken Bread Omelette",50],["Double Omelette",50]]},
 {title:"Shakes",items:[["Sharja Shake",110],["Cold Coffee",99],["Apple Shake",130]]},
 {title:"Tea",items:[["Tea",20],["Black Tea",15],["Lemon Tea",25],["Boost",30],["Overleks",30],["Coffee",25]]},
+{title:"Cool Drinks",items:[["Goli Soda",50]]},
 {title:"Fresh Lime & Juices",items:[["Fresh Lime",50],["Mint Lime",60],["Ginger Lime",60],["Pineapple Juice",80],["Orange Juice",80],["Watermelon Juice",80],["Apple Juice",110],["Musambi Juice",80],["Papaya Juice",80]]}
 ];
 let active="All",cart=[],orderMode="Dining",selectedTable="";
@@ -152,8 +153,8 @@ document.getElementById("checkout").addEventListener("click",()=>{
  const lines=cart.map(x=>"• "+x.name+" x "+x.qty+" = "+money(x.price*x.qty)).join("\n");
  const msg="*GRILL ARABIA - NEW ORDER*\n\nOrder Type: "+orderMode+"\n"+(orderMode==="Parcel"?"Parcel: ":"Table: ")+selectedTable+"\n\n*ORDER ITEMS*\n"+lines+"\n\n*Subtotal: "+money(total)+"*\n\nPlease confirm availability. Thank you!";
  window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
- // Clear only this table after sending; do not reload or refresh the website.
- cart=[];if(selectedTable)tableCarts[selectedTable]=[];
+ // Keep this table order so future running orders can be added to it.
+ if(selectedTable)tableCarts[selectedTable]=cart;
  drawCart();
 });
 search.addEventListener("input",draw);
