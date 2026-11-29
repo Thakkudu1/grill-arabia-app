@@ -152,8 +152,8 @@ document.getElementById("checkout").addEventListener("click",()=>{
  const lines=cart.map(x=>"• "+x.name+" x "+x.qty+" = "+money(x.price*x.qty)).join("\n");
  const msg="*GRILL ARABIA - NEW ORDER*\n\nOrder Type: "+orderMode+"\n"+(orderMode==="Parcel"?"Parcel: ":"Table: ")+selectedTable+"\n\n*ORDER ITEMS*\n"+lines+"\n\n*Subtotal: "+money(total)+"*\n\nPlease confirm availability. Thank you!";
  window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
- // Clear ordered items immediately; do not reload or refresh the website.
- cart=[];
+ // Clear only this table after sending; do not reload or refresh the website.
+ cart=[];if(selectedTable)tableCarts[selectedTable]=[];
  drawCart();
 });
 search.addEventListener("input",draw);
