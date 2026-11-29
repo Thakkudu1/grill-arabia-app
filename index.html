@@ -111,7 +111,6 @@ renderOrderChoices();
 document.getElementById("cart-lines").addEventListener("click",e=>{});
 document.getElementById("checkout").addEventListener("click",()=>{
  if(!cart.length){alert("Please add items to your cart first.");return}
- const name=document.getElementById("customer-name").value.trim();
  if(!selectedTable){alert(orderMode==="Parcel"?"Please select a parcel number (P1–P6).":"Please select a table (T1–T7).");return}
  const total=cart.reduce((n,x)=>n+x.price*x.qty,0);
  const lines=cart.map(x=>"• "+x.name+" x "+x.qty+" = "+money(x.price*x.qty)).join("\n");
