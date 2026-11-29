@@ -132,8 +132,9 @@ function renderOrderChoices(){
  document.getElementById("table-prompt").textContent=parcel?"SELECT PARCEL":"SELECT TABLE · "+orderMode.toUpperCase();
  document.getElementById("table-options").innerHTML=Array.from({length:parcel?6:7},(_,i)=>{const id=(parcel?"P":"T")+(i+1);return '<button type="button" class="table-choice '+(selectedTable===id?'active':'')+'" data-table="'+id+'">'+id+'</button>'}).join("");
  document.querySelectorAll(".table-choice[data-table]").forEach(b=>b.addEventListener("click",()=>{
+  if(orderMode==="Dining"){selectTopTable(b.dataset.table);return}
   selectedTable=b.dataset.table;
-  document.querySelectorAll(".table-choice").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".table-choice[data-table]").forEach(x=>x.classList.toggle("active",x===b));
  }));
 }
 document.querySelectorAll(".table-mode").forEach(b=>b.addEventListener("click",()=>{
