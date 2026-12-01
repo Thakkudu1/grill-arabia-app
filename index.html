@@ -159,8 +159,8 @@ document.getElementById("checkout").addEventListener("click",()=>{
  if(isRunning){
   const runningItems=cart.filter(x=>(x.runningQty||0)>0);
   if(!runningItems.length){alert("No new running order items for this table.");return}
-  const lines=runningItems.map(x=>"• "+x.name+" x "+x.runningQty).join("\\n");
-  const msg="*GRILL ARABIA*\\n*RUNNING ORDER*\\n*Table: "+selectedTable+"*\\n\\n"+lines;
+  const lines=runningItems.map(x=>"• "+x.name+" x "+x.runningQty).join("\n");
+  const msg="*GRILL ARABIA*\n*RUNNING ORDER*\n*Table: "+selectedTable+"*\n\n"+lines;
   window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
   runningItems.forEach(x=>{x.qty-=x.runningQty;x.runningQty=0});
   cart=cart.filter(x=>x.qty>0);
@@ -170,8 +170,8 @@ document.getElementById("checkout").addEventListener("click",()=>{
   return;
  }
  const total=cart.reduce((n,x)=>n+x.price*x.qty,0);
- const lines=cart.map(x=>"• "+x.name+" x "+x.qty+" = "+money(x.price*x.qty)).join("\\n");
- const msg="*GRILL ARABIA - ORDER*\\n\\nTable: "+selectedTable+"\\n\\n*ORDER ITEMS*\\n"+lines+"\\n\\n*Total: "+money(total)+"*";
+ const lines=cart.map(x=>"• "+x.name+" x "+x.qty+" = "+money(x.price*x.qty)).join("\n");
+ const msg="*GRILL ARABIA - ORDER*\n\nTable: "+selectedTable+"\n\n*ORDER ITEMS*\n"+lines+"\n\n*Total: "+money(total)+"*";
  window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
  submittedTables[selectedTable]=true;
  saveOrders();
