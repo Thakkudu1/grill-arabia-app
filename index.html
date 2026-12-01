@@ -71,6 +71,15 @@
 @media(max-width:520px){#top-table-panel .table-choice{max-width:68px;font-size:16px}}
 .running-tag{display:inline-block!important;width:max-content;margin-top:5px;padding:3px 7px;background:#f4b52c;color:#17130b!important;border-radius:3px;font-size:9px!important;font-weight:900;letter-spacing:.7px}
 .clear-table{width:100%;border:1px solid #d9534f;background:transparent;color:#ff7770;padding:14px;font-weight:900;letter-spacing:.5px;cursor:pointer;margin-top:10px}.clear-table:active{background:#d9534f;color:#fff}</style></head><body>
+<div id="site-lock" style="position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;padding:24px">
+ <form id="site-lock-form" style="width:min(360px,100%);background:#090909;border:1px solid #9b7839;border-radius:18px;padding:28px;text-align:center;box-shadow:0 16px 50px #000">
+  <div style="color:#f4b52c;font:800 22px 'Playfair Display',serif;letter-spacing:1px;margin-bottom:8px">GRILL ARABIA</div>
+  <div style="color:#c9b78f;font-size:13px;margin-bottom:20px">Enter password to continue</div>
+  <input id="site-password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter password" aria-label="Password" style="width:100%;padding:15px;border-radius:9px;border:1px solid #66532d;background:#151515;color:#fff;font-size:18px;text-align:center;letter-spacing:5px;outline:none">
+  <button type="submit" style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:9px;background:linear-gradient(145deg,#f7d77e,#bd8427);color:#171109;font-weight:900;font-size:15px">UNLOCK</button>
+  <div id="site-lock-error" style="color:#ff7770;font-size:12px;margin-top:12px;min-height:16px"></div>
+ </form>
+</div>
 <header class="top"><div class="wrap nav"><a class="brand" href="#"><span><b>GRILL ARABIA</b></span></a></div></header>
 <main class="menu" id="menu"><div class="wrap">
  <div class="table-order-panel" id="top-table-panel">
@@ -195,5 +204,19 @@ document.getElementById("checkout").addEventListener("click",()=>{
  window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
  submittedTables[selectedTable]=true;
  saveOrders();
+});
+// Simple entry prompt for casual privacy on this device.
+const siteLock=document.getElementById("site-lock");
+if(sessionStorage.getItem("grillArabiaUnlocked")==="yes")siteLock.style.display="none";
+document.getElementById("site-lock-form").addEventListener("submit",function(e){
+ e.preventDefault();
+ if(document.getElementById("site-password").value==="258"){
+  sessionStorage.setItem("grillArabiaUnlocked","yes");
+  siteLock.style.display="none";
+ }else{
+  document.getElementById("site-lock-error").textContent="Incorrect password. Please try again.";
+  document.getElementById("site-password").value="";
+  document.getElementById("site-password").focus();
+ }
 });
 drawCart();</script></body></html>
