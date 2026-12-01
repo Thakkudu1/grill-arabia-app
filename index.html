@@ -172,8 +172,7 @@ document.getElementById("checkout").addEventListener("click",()=>{
   const lines=runningItems.map(x=>"• "+x.name+" x "+x.runningQty).join("\n");
   const msg="*GRILL ARABIA*\n*RUNNING ORDER*\n*Table: "+selectedTable+"*\n\n"+lines;
   window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
-  runningItems.forEach(x=>{x.qty-=x.runningQty;x.runningQty=0});
-  cart=cart.filter(x=>x.qty>0);
+  runningItems.forEach(x=>{x.runningQty=0});
   tableCarts[selectedTable]=cart;
   saveOrders();
   drawCart();
