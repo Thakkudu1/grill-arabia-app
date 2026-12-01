@@ -63,7 +63,7 @@
 #table-workspace .cart-box{margin:0 auto}
 @media(max-width:520px){.menu{padding-top:18px}.brand b{font-size:21px}#top-table-panel .table-order-tables{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .running-tag{display:inline-block!important;width:max-content;margin-top:5px;padding:3px 7px;background:#f4b52c;color:#17130b!important;border-radius:3px;font-size:9px!important;font-weight:900;letter-spacing:.7px}
-</style></head><body>
+.clear-table{width:100%;border:1px solid #d9534f;background:transparent;color:#ff7770;padding:14px;font-weight:900;letter-spacing:.5px;cursor:pointer;margin-top:10px}.clear-table:active{background:#d9534f;color:#fff}</style></head><body>
 <header class="top"><div class="wrap nav"><a class="brand" href="#"><span><b>GRILL ARABIA</b></span></a></div></header>
 <main class="menu" id="menu"><div class="wrap">
  <div class="table-order-panel" id="top-table-panel">
@@ -82,6 +82,7 @@
    <div id="cart-lines"></div>
    <div class="cart-total"><span>Subtotal</span><span id="cart-total">₹0</span></div>
    <button class="checkout" id="checkout">SEND ORDER ON WHATSAPP ↗</button>
+   <button class="clear-table" id="clear-table" type="button">CLEAR TABLE</button>
    <p class="cart-hint">New items added to this table will be added to its existing order.</p>
   </div></section>
  </div>
@@ -152,6 +153,15 @@ function selectTable(id){
 }
 document.querySelectorAll("[data-top-table]").forEach(b=>b.addEventListener("click",()=>selectTable(b.dataset.topTable)));
 search.addEventListener("input",drawMenu);
+document.getElementById("clear-table").addEventListener("click",()=>{
+ if(!selectedTable){alert("Please select a table first.");return}
+ if(!confirm("Clear all orders for "+selectedTable+" and mark this table as FREE?"))return;
+ cart=[];
+ tableCarts[selectedTable]=[];
+ delete submittedTables[selectedTable];
+ saveOrders();
+ drawCart();
+});
 document.getElementById("checkout").addEventListener("click",()=>{
  if(!selectedTable){alert("Please select a table first.");return}
  if(!cart.length){alert("Please add food items first.");return}
