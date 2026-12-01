@@ -62,6 +62,7 @@
 #table-workspace .cart-section{padding:20px 0;background:transparent;border:0}
 #table-workspace .cart-box{margin:0 auto}
 @media(max-width:520px){.menu{padding-top:18px}.brand b{font-size:21px}#top-table-panel .table-order-tables{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.running-tag{display:inline-block!important;width:max-content;margin-top:5px;padding:3px 7px;background:#f4b52c;color:#17130b!important;border-radius:3px;font-size:9px!important;font-weight:900;letter-spacing:.7px}
 </style></head><body>
 <header class="top"><div class="wrap nav"><a class="brand" href="#"><span><b>GRILL ARABIA</b></span></a></div></header>
 <main class="menu" id="menu"><div class="wrap">
@@ -102,11 +103,12 @@
 ];
 let active="All",cart=[],selectedTable="";
 const tableCarts=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaTableOrders")||"{}")}catch(e){return {}}})();
+const submittedTables=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaSubmittedTables")||"{}")}catch(e){return {}}})();
 for(let i=1;i<=7;i++){const id="T"+i;if(!Array.isArray(tableCarts[id]))tableCarts[id]=[]}
 const grid=document.getElementById("grid"),chips=document.getElementById("chips"),search=document.getElementById("search");
 const cats=["All",...sections.map(s=>s.title)];
 const money=n=>"₹"+Number(n).toLocaleString("en-IN");
-function saveOrders(){localStorage.setItem("grillArabiaTableOrders",JSON.stringify(tableCarts))}
+function saveOrders(){localStorage.setItem("grillArabiaTableOrders",JSON.stringify(tableCarts));localStorage.setItem("grillArabiaSubmittedTables",JSON.stringify(submittedTables))}
 function drawMenu(){
  chips.innerHTML=cats.map(c=>'<button class="chip '+(active===c?'active':'')+'" data-c="'+c+'">'+c+'</button>').join("");
  chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{active=b.dataset.c;drawMenu()});
@@ -115,12 +117,24 @@ function drawMenu(){
  grid.innerHTML=list.length?list.map(s=>'<article class="card"><h3>'+s.title+'</h3>'+s.items.filter(i=>i[0].toLowerCase().includes(q)).map(i=>{const found=cart.find(x=>x.name===i[0]);const qty=found?found.qty:0;return '<div class="item"><span>'+i[0]+'</span><span class="price">'+money(i[1])+'</span><div class="menu-qty"><button class="menu-change" data-name="'+i[0]+'" data-price="'+i[1]+'" data-d="-1">−</button><b>'+qty+'</b><button class="menu-change" data-name="'+i[0]+'" data-price="'+i[1]+'" data-d="1">+</button></div></div>'}).join("")+'</article>').join(""):'<div class="empty">No menu items found. Try another search.</div>';
  grid.querySelectorAll(".menu-change").forEach(b=>b.onclick=()=>{const d=Number(b.dataset.d);if(d>0)add(b.dataset.name,Number(b.dataset.price));else change(b.dataset.name,-1)});
 }
-function add(name,price){if(!selectedTable)return;const found=cart.find(x=>x.name===name);if(found)found.qty++;else cart.push({name,price,qty:1});tableCarts[selectedTable]=cart;saveOrders();drawCart()}
-function change(name,delta){const x=cart.find(i=>i.name===name);if(!x)return;x.qty+=delta;if(x.qty<=0)cart=cart.filter(i=>i!==x);tableCarts[selectedTable]=cart;saveOrders();drawCart()}
+function add(name,price){
+ if(!selectedTable)return;
+ const found=cart.find(x=>x.name===name);
+ if(found){found.qty++;if(submittedTables[selectedTable])found.runningQty=(found.runningQty||0)+1}
+ else cart.push({name,price,qty:1,runningQty:submittedTables[selectedTable]?1:0});
+ tableCarts[selectedTable]=cart;saveOrders();drawCart()
+}
+function change(name,delta){
+ const x=cart.find(i=>i.name===name);if(!x)return;
+ if(delta<0&&x.runningQty>0)x.runningQty--;
+ x.qty+=delta;
+ if(x.qty<=0)cart=cart.filter(i=>i!==x);
+ tableCarts[selectedTable]=cart;saveOrders();drawCart()
+}
 function drawCart(){
  const count=cart.reduce((n,x)=>n+x.qty,0),total=cart.reduce((n,x)=>n+x.price*x.qty,0);
  document.getElementById("cart-count").textContent=count;
- document.getElementById("cart-lines").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><span>'+x.name+'<small>'+money(x.price)+' each</small></span><div class="qty"><button data-n="'+x.name+'" data-d="-1">−</button><b>'+x.qty+'</b><button data-n="'+x.name+'" data-d="1">+</button></div><strong>'+money(x.price*x.qty)+'</strong></div>').join(""):'<p class="cart-empty">No items ordered for this table yet.</p>';
+ document.getElementById("cart-lines").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><span>'+x.name+'<small>'+money(x.price)+' each</small>'+(x.runningQty>0?'<small class="running-tag">RUNNING ORDER · +'+x.runningQty+'</small>':'')+'</span><div class="qty"><button data-n="'+x.name+'" data-d="-1">−</button><b>'+x.qty+'</b><button data-n="'+x.name+'" data-d="1">+</button></div><strong>'+money(x.price*x.qty)+'</strong></div>').join(""):'<p class="cart-empty">No items ordered for this table yet.</p>';
  document.getElementById("cart-total").textContent=money(total);
  document.getElementById("active-table-note").textContent=selectedTable?selectedTable+" selected · "+count+" item(s) in this table's order.": "Select a table to open its menu.";
  document.querySelectorAll("[data-top-table]").forEach(b=>{const id=b.dataset.topTable;const qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);b.classList.toggle("active",id===selectedTable);b.classList.toggle("has-order",qty>0);b.textContent=qty?id+" · "+qty:id});
@@ -145,5 +159,7 @@ document.getElementById("checkout").addEventListener("click",()=>{
  const lines=cart.map(x=>"• "+x.name+" x "+x.qty+" = "+money(x.price*x.qty)).join("\n");
  const msg="*GRILL ARABIA - ORDER UPDATE*\n\nTable: "+selectedTable+"\n\n*ORDER ITEMS*\n"+lines+"\n\n*Current Total: "+money(total)+"*\n\nPlease confirm. Thank you!";
  window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
+ submittedTables[selectedTable]=true;
+ saveOrders();
 });
 drawCart();</script></body></html>
