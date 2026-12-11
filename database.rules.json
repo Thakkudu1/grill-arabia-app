@@ -1,7 +1,7 @@
 {
   "rules": {
     "orders": {
-      ".read": "auth != null && auth.token.email === 'OWNER_EMAIL'",
+      ".read": "auth != null && auth.token.email === 'ashikabbas8086@gmail.com'",
       "$orderId": {
         ".write": "auth != null",
         ".validate": "newData.hasChildren(['station','items','total','status','createdAt'])"
