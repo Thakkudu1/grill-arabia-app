@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "orders": {
+      ".read": "auth != null && auth.token.email === 'OWNER_EMAIL'",
+      "$orderId": {
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['station','items','total','status','createdAt'])"
+      }
+    }
+  }
+}
