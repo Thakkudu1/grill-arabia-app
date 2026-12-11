@@ -6,4 +6,4 @@ export const firebaseConfig = {
   projectId: "YOUR_PROJECT",
   appId: "PASTE_APP_ID"
 };
-export const ownerEmail = "OWNER_EMAIL";
+export const ownerEmail = "ashikabbas8086@gmail.com";
