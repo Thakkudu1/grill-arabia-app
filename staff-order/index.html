@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Grill Arabia • Staff Orders</title><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="brand">GRILL <b>ARABIA</b></div><div class="sub">STAFF ORDERING</div></header>
+<main><section id="login" class="panel"><h2>Staff sign in</h2><input id="email" type="email" placeholder="Staff email"><input id="password" type="password" placeholder="Password"><button id="signIn">Sign in</button><p id="loginMsg" class="muted">Use the staff account created in Firebase.</p></section>
+<section id="app" hidden><div class="topline"><span id="who"></span><button class="ghost" id="logout">Sign out</button></div><h2>Select table / parcel</h2><div id="stations" class="stations"></div><div class="panel"><h2 id="stationTitle">Choose a table or parcel</h2><div id="menu"></div><div class="total">Total: ₹<span id="total">0</span></div><button id="sendOrder" disabled>SUBMIT ORDER</button><p id="msg" class="muted">Orders sync to the owner dashboard when internet is available.</p></div></section></main>
+<script type="module" src="app.js"></script></body></html>
