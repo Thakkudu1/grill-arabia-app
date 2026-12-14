@@ -1,38 +1,33 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><meta name="description" content="Grill Arabia digital food menu"><title>Grill Arabia | Digital Menu</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=DM+Sans:wght@400;500;600;700&display=swap');
-:root{color-scheme:dark;--gold:#d8c66a;--gold2:#f0e49a;--muted:#c7cbd5;--navy:#050916}
-*{box-sizing:border-box}
-body{margin:0;background:#030611;color:#fff;font-family:'DM Sans',Arial,sans-serif}
-.wrap{max-width:1050px;margin:auto;padding:22px 16px 48px}
-.hero{text-align:center;padding:22px 12px 26px;border-bottom:1px solid #7c7e85}
-.logo{font-family:Georgia,serif;font-weight:900;font-size:clamp(38px,8vw,68px);letter-spacing:-2px;color:#f0e49a;text-shadow:2px 2px #202638}
-.logo span{color:#fff0b4}
-.tag{display:inline-block;background:transparent;border:1px solid #d8c66a;color:#e8dc91;font-weight:700;padding:7px 22px;margin-top:7px;letter-spacing:1px}
-.sub{color:#d7dbe5;margin:12px 0 0;font-size:12px;letter-spacing:2px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:20px}
-.card{position:relative;overflow:hidden;background-color:#060b1a;background-image:radial-gradient(ellipse at 20% 15%,rgba(70,83,115,.16),transparent 42%),radial-gradient(ellipse at 80% 80%,rgba(50,62,91,.15),transparent 45%),radial-gradient(rgba(255,255,255,.10) .6px,transparent .9px);background-size:auto,auto,9px 9px;border:1px solid rgba(226,230,239,.78);border-radius:2px;padding:17px 18px 19px;box-shadow:0 8px 24px #000}
-.card:before{content:"";position:absolute;inset:6px;border:1px solid rgba(220,225,237,.18);pointer-events:none}
-.card h2{position:relative;display:block;margin:0 0 13px;padding:0 0 7px;background:none;color:#fff;font-family:'Great Vibes','Brush Script MT',cursive;font-size:clamp(27px,4vw,36px);font-weight:400;letter-spacing:.2px;text-transform:none;text-align:center;border-radius:0;border-bottom:1px solid rgba(216,198,106,.65);text-shadow:0 1px 8px rgba(255,255,255,.12)}
-.item{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 2px;border-bottom:0;font-size:14px;line-height:1.35;color:#f1f2f6}
-.item:last-child{border:0}
-.item b{white-space:nowrap;color:var(--gold2);font-family:'DM Sans',Arial,sans-serif;font-size:13px;font-weight:700}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#090908;--panel:#12110e;--gold:#e8b64f;--gold2:#f7d98b;--cream:#fff8e9;--muted:#b6ad9b;--line:#3b3324}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#302311 0,#090908 48%);color:var(--cream);font-family:'DM Sans',sans-serif}
+.wrap{width:min(1120px,calc(100% - 30px));max-width:1120px;margin:auto;padding:22px 0 48px}
+.hero{text-align:center;padding:30px 12px 28px;border-bottom:1px solid #c89b4538}
+.logo{font-family:'Playfair Display',serif;font-weight:800;font-size:clamp(38px,8vw,68px);letter-spacing:1px;color:var(--gold2);text-shadow:0 8px 30px #0008}.logo span{color:var(--cream)}
+.tag{display:inline-block;background:linear-gradient(135deg,var(--gold2),#bd8327);border:0;color:#171108;font-weight:900;padding:8px 22px;margin-top:10px;letter-spacing:1.3px;border-radius:30px;font-size:10px}
+.sub{color:var(--muted);margin:14px 0 0;font-size:10px;letter-spacing:2.5px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.card{position:relative;overflow:hidden;background:linear-gradient(145deg,#17150f,#0f0e0b);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 12px 30px #0005}
+.card:before{content:"";position:absolute;inset:6px;border:1px solid #c89b4518;border-radius:9px;pointer-events:none}
+.card h2{position:relative;display:block;margin:0 0 13px;padding:0 0 9px;background:none;color:var(--gold2);font-family:'Playfair Display',serif;font-size:clamp(22px,3.5vw,29px);font-weight:700;letter-spacing:0;text-transform:none;text-align:left;border-radius:0;border-bottom:1px solid #5b4828;text-shadow:none}
+.item{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 2px;border-bottom:1px dashed #4a402e;font-size:13px;line-height:1.4;color:var(--cream)}.item:last-child{border:0}
+.item b{white-space:nowrap;color:var(--gold2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:900}
 .note{position:relative;color:var(--muted);font-size:11px;margin:8px 2px 0}
-.sizes{position:relative;color:var(--gold2);font-style:italic;font-size:12px;text-align:right;margin:-5px 0 7px}
-.burger-card{min-height:0;padding:17px 18px 19px}
-.burger-card:before{inset:6px;border:1px solid rgba(220,225,237,.18);background:none}
-.burger-kicker{position:relative;color:#e9e4d3;font:700 10px 'DM Sans',Arial,sans-serif;letter-spacing:3px;text-align:center;margin-bottom:5px}
-.burger-card h2{display:block;width:auto;max-width:100%;margin:0 0 13px;padding:0 0 7px;background:none;color:#fff;font-family:'Great Vibes','Brush Script MT',cursive;font-size:clamp(27px,4vw,36px);font-weight:400;letter-spacing:.2px;text-transform:none}
-.burger-subtitle{position:relative;color:#e8dc91;font-family:'Great Vibes','Brush Script MT',cursive;font-size:23px;font-weight:400;margin:0 0 8px}
-.burger-card .item{padding:7px 2px;border-bottom:0;color:#f1f2f6;font-family:'DM Sans',Arial,sans-serif;font-size:14px}
-.burger-card .item b{color:var(--gold2);font-size:13px}
-.burger-card .burger-flourish{position:absolute;right:18px;bottom:8px;color:#e8dc91;font-size:21px;opacity:.65}
-.contact{text-align:center;margin-top:22px;padding:18px;border:1px solid #d8c66a;border-radius:2px;color:#fff;background:#060b1a}
-.contact strong{color:var(--gold2);font-size:20px}
-.contact a{color:#fff;text-decoration:none}
-.footer{text-align:center;color:#9ba2b4;font-size:12px;margin-top:20px}
-@media(max-width:680px){.grid{grid-template-columns:1fr}.wrap{padding:12px 10px 30px}.card{padding:15px}.item{font-size:14px}.item b{font-size:13px}.card h2{font-size:31px}}
+.sizes{position:relative;color:var(--gold);font-style:normal;font-weight:700;font-size:10px;letter-spacing:1px;text-align:right;margin:-5px 0 7px}
+.burger-card{min-height:0;padding:18px}.burger-card:before{inset:6px;border:1px solid #c89b4518;background:none}
+.burger-kicker{position:relative;color:var(--gold);font:800 9px 'DM Sans',sans-serif;letter-spacing:3px;text-align:left;margin-bottom:5px}
+.burger-card h2{display:block;width:auto;max-width:100%;margin:0 0 13px;padding:0 0 9px;background:none;color:var(--gold2);font-family:'Playfair Display',serif;font-size:clamp(22px,3.5vw,29px);font-weight:700;letter-spacing:0;text-transform:none;border-bottom:1px solid #5b4828}
+.burger-subtitle{position:relative;color:var(--gold);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:800;letter-spacing:1.5px;margin:0 0 8px}
+.burger-card .item{padding:9px 2px;border-bottom:1px dashed #4a402e;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px}
+.burger-card .item b{color:var(--gold2);font-size:13px}.burger-card .burger-flourish{position:absolute;right:18px;bottom:8px;color:var(--gold);font-size:18px;opacity:.45}
+.contact{text-align:center;margin-top:22px;padding:22px 18px;border:1px solid #72572b;border-radius:14px;color:var(--muted);background:linear-gradient(145deg,#17150f,#0f0e0b);box-shadow:0 12px 30px #0005;line-height:1.8;font-size:12px}
+.contact strong{color:var(--gold2);font:700 22px 'Playfair Display',serif}.contact a{color:var(--gold2);text-decoration:none;font-weight:800}
+.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.wrap{width:calc(100% - 24px);padding:12px 0 30px}.hero{padding:28px 8px 24px}.card{padding:16px}.item{font-size:14px}.item b{font-size:14px}.card h2{font-size:25px}.sub{font-size:9px;letter-spacing:1.8px}}
 </style></head><body><main class="wrap"><header class="hero"><div class="logo"><span>Grill</span> Arabia</div><div class="tag">THE REAL TASTE · DIGITAL MENU</div><p class="sub">BIRIYANI · ALFAHAM · SHAWARMA · BURGERS · JUICES</p></header>
 <div class="grid">
 <section class="card"><h2>Biriyani</h2>
