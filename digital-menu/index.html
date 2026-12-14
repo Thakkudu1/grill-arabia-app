@@ -28,6 +28,29 @@ body{margin:0;background:radial-gradient(ellipse at 50% -20%,#302311 0,#090908 4
 .contact strong{color:var(--gold2);font:700 22px 'Playfair Display',serif}.contact a{color:var(--gold2);text-decoration:none;font-weight:800}
 .footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
 @media(max-width:680px){.grid{grid-template-columns:1fr}.wrap{width:calc(100% - 24px);padding:12px 0 30px}.hero{padding:28px 8px 24px}.card{padding:16px}.item{font-size:14px}.item b{font-size:14px}.card h2{font-size:25px}.sub{font-size:9px;letter-spacing:1.8px}}
+
+/* PREMIUM LIQUID GLASS DIGITAL MENU */
+:root{color-scheme:dark;--bg:#030405;--panel:rgba(255,255,255,.055);--gold:#d7dce3;--gold2:#fff;--cream:#f7f8fa;--muted:#a7adb8;--line:rgba(255,255,255,.14)}
+body{background:radial-gradient(ellipse at 50% -25%,#242a35 0,transparent 52%),radial-gradient(circle at 100% 40%,#111923 0,transparent 34%),#030405;color:#f7f8fa}
+.hero{border-bottom:1px solid rgba(255,255,255,.14)}
+.logo{color:#fff;text-shadow:0 12px 40px #fff2}.logo span{color:#cbd3df}
+.tag{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.sub{color:#aeb6c2}
+.card,.contact{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:20px;backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);box-shadow:0 16px 45px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .35s,border-color .35s,background .35s}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.085)}
+.card:before{border:1px solid rgba(255,255,255,.055)}
+.card h2,.burger-card h2{color:#fff;border-bottom:1px solid rgba(255,255,255,.16)}
+.item{color:#f3f5f8;border-bottom:1px solid rgba(255,255,255,.11)}
+.item b{color:#fff}
+.sizes,.burger-kicker,.burger-subtitle{color:#b9c2cf}
+.burger-card .item{border-bottom:1px solid rgba(255,255,255,.11);color:#f3f5f8}
+.burger-card .item b{color:#fff}.burger-card .burger-flourish{color:#dce2eb}
+.contact{color:#aeb6c2}.contact strong,.contact a{color:#fff}
+.footer{color:#9ea7b4}
+@keyframes glassRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero{animation:glassRise .65s both}.card{animation:glassRise .7s both}.card:nth-child(2){animation-delay:.04s}.card:nth-child(3){animation-delay:.08s}.card:nth-child(4){animation-delay:.12s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 </style></head><body><main class="wrap"><header class="hero"><div class="logo"><span>Grill</span> Arabia</div><div class="tag">THE REAL TASTE · DIGITAL MENU</div><p class="sub">BIRIYANI · ALFAHAM · SHAWARMA · BURGERS · JUICES</p></header>
 <div class="grid">
 <section class="card"><h2>Biriyani</h2>
