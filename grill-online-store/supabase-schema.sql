@@ -72,8 +72,10 @@ for update to authenticated using (
 );
 
 grant select on public.grill_store_products to anon, authenticated;
-grant insert on public.grill_store_orders to anon, authenticated;
-grant select, update on public.grill_store_orders to authenticated;
+revoke all on public.grill_store_orders from public;
+revoke all on public.grill_store_orders from anon;
+grant insert on public.grill_store_orders to anon;
+grant select, insert, update on public.grill_store_orders to authenticated;
 grant select on public.grill_store_admins to authenticated;
 grant insert, update, delete on public.grill_store_products to authenticated;
 
