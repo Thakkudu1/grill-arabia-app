@@ -1,0 +1,6 @@
+-- Grill Arabia Online Store schema. This schema has been applied to Supabase project uuswfklxdcwnxfjwxuyj.
+-- Tables: grill_store_admins, grill_store_products, grill_store_orders
+-- Storage bucket: grill-store-products (public image reads, admin-only uploads)
+-- RLS: public may read active products and submit orders; allowlisted admins manage products and orders.
+-- To activate the owner account after creating it in Supabase Auth:
+-- insert into public.grill_store_admins(user_id) values ('OWNER_AUTH_USER_UUID');
