@@ -92,6 +92,12 @@
    <button type="button" class="table-choice" data-top-table="P1">P1</button><button type="button" class="table-choice" data-top-table="P2">P2</button><button type="button" class="table-choice" data-top-table="P3">P3</button><button type="button" class="table-choice" data-top-table="P4">P4</button><button type="button" class="table-choice" data-top-table="P5">P5</button><button type="button" class="table-choice" data-top-table="P6">P6</button><button type="button" class="table-choice" data-top-table="P7">P7</button>
   </div>
   <div id="active-table-note" class="cart-hint">Select a table or parcel to open its menu.</div>
+  <button id="order-history-button" type="button" style="display:block;width:100%;max-width:280px;margin:18px auto 0;padding:13px;border:1px solid #f4b52c;border-radius:9px;background:#17130b;color:#f4b52c;font-weight:900;letter-spacing:.5px">📋 ORDER HISTORY</button>
+  <section id="order-history-panel" hidden style="max-width:760px;margin:18px auto;padding:18px;background:#090909;border:1px solid #9b7839;border-radius:12px">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;color:#f4b52c;font:700 24px 'Playfair Display',serif">ORDER HISTORY</h2><button id="close-order-history" type="button" class="secondary">CLOSE</button></div>
+   <div id="order-history-summary" style="color:#d8c9a8;font-size:13px;margin:14px 0"></div>
+   <div id="order-history-list"></div>
+  </section>
  </div>
  <div id="table-workspace" hidden>
   <div class="head"><h2 id="selected-table-title">T1 MENU</h2></div>
@@ -130,6 +136,56 @@ const grid=document.getElementById("grid"),chips=document.getElementById("chips"
 const cats=["All",...sections.map(s=>s.title)];
 const money=n=>"₹"+Number(n).toLocaleString("en-IN");
 function saveOrders(){localStorage.setItem("grillArabiaTableOrders",JSON.stringify(tableCarts));localStorage.setItem("grillArabiaSubmittedTables",JSON.stringify(submittedTables))}
+function getOrderHistory(){try{return JSON.parse(localStorage.getItem("grillArabiaOrderHistory")||"[]")}catch(e){return []}}
+function archiveCurrentOrder(id){
+ const items=(tableCarts[id]||[]).filter(x=>x.qty>0).map(x=>({name:x.name,price:Number(x.price),qty:Number(x.qty)}));
+ if(!items.length)return;
+ const total=items.reduce((sum,x)=>sum+x.price*x.qty,0);
+ const now=new Date();
+ const history=getOrderHistory();
+ history.unshift({id:"GA-"+now.getTime()+"-"+Math.random().toString(36).slice(2,7),location:id,items,total,createdAt:now.toISOString(),date:now.toLocaleDateString("en-IN")});
+ localStorage.setItem("grillArabiaOrderHistory",JSON.stringify(history));
+}
+async function historyPasswordHash(value,salt){
+ const bytes=new TextEncoder().encode(salt+"|"+value);
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function openOrderHistory(){
+ const stored=localStorage.getItem("grillArabiaHistoryPassword");
+ if(!stored){
+  const first=prompt("Set a password for Order History:");
+  if(!first)return;
+  if(first.length<4){alert("Please use at least 4 characters.");return}
+  const again=prompt("Enter the same password again:");
+  if(first!==again){alert("Passwords do not match.");return}
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const saltText=Array.from(salt).map(b=>b.toString(16).padStart(2,"0")).join("");
+  const hash=await historyPasswordHash(first,saltText);
+  localStorage.setItem("grillArabiaHistoryPassword",JSON.stringify({salt:saltText,hash}));
+ }else{
+  const pass=prompt("Enter Order History password:");
+  if(pass===null)return;
+  let record;try{record=JSON.parse(stored)}catch(e){alert("History password data is invalid.");return}
+  if(await historyPasswordHash(pass,record.salt)!==record.hash){alert("Incorrect history password.");return}
+ }
+ renderOrderHistory();
+ document.getElementById("order-history-panel").hidden=false;
+ document.getElementById("order-history-panel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderOrderHistory(){
+ const history=getOrderHistory();
+ const today=new Date().toLocaleDateString("en-IN");
+ const todays=history.filter(x=>x.date===today);
+ const todayItems=todays.reduce((n,o)=>n+o.items.reduce((a,i)=>a+i.qty,0),0);
+ const todayTotal=todays.reduce((n,o)=>n+o.total,0);
+ document.getElementById("order-history-summary").innerHTML="<b>Today:</b> "+todays.length+" cleared order(s) · "+todayItems+" item(s) · "+money(todayTotal)+"<br><b>All days:</b> "+history.length+" saved order(s)";
+ const list=document.getElementById("order-history-list");
+ if(!history.length){list.innerHTML='<p style="color:#b8b0a2">No cleared orders have been saved yet. Orders are added here when you press CLEAR TABLE / CLEAR PARCEL.</p>';return}
+ list.innerHTML=history.map(o=>'<article style="border:1px solid #383128;border-radius:9px;padding:13px;margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#f4b52c;font-weight:900"><span>'+o.location+'</span><span>'+o.date+' · '+new Date(o.createdAt).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})+'</span></div><div style="margin:9px 0;color:#eee">'+o.items.map(i=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px"><span>'+i.name+' × '+i.qty+'</span><b>'+money(i.price*i.qty)+'</b></div>').join("")+'</div><div style="text-align:right;color:#f4b52c;font-weight:900;border-top:1px solid #383128;padding-top:8px">Total: '+money(o.total)+'</div></article>').join("");
+}
+document.getElementById("order-history-button").addEventListener("click",openOrderHistory);
+document.getElementById("close-order-history").addEventListener("click",()=>document.getElementById("order-history-panel").hidden=true);
 function drawMenu(){
  chips.innerHTML=cats.map(c=>'<button class="chip '+(active===c?'active':'')+'" data-c="'+c+'">'+c+'</button>').join("");
  chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{active=b.dataset.c;drawMenu()});
