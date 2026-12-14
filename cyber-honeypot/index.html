@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b12"><title>Cyber Honeypot Lab</title>
+<style>
+:root{--bg:#080b12;--panel:#101724;--line:#243247;--text:#e8f0fb;--muted:#91a2b9;--green:#42e6a4;--red:#ff5d70;--yellow:#f4c95d;--blue:#67b7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#14253a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.brand{display:flex;gap:12px;align-items:center}.mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#19c98b,#1676b8);display:grid;place-items:center;font-size:23px;color:#06111a;font-weight:900}
+h1{font-size:clamp(23px,4vw,34px);margin:0;letter-spacing:-.8px}.sub{color:var(--muted);margin:3px 0 0}.pill{border:1px solid #24543f;background:#0d2b22;color:var(--green);padding:7px 11px;border-radius:99px;font-size:12px;font-weight:700}
+.notice{background:#2b2110;border:1px solid #6d5422;color:#f5d98b;padding:12px 14px;border-radius:12px;margin:16px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:linear-gradient(180deg,#121c2b,#0d1420);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}.stat small{color:var(--muted)}.num{font-size:28px;font-weight:800;margin-top:4px}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}
+.main{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;margin-top:14px}.card h2{font-size:16px;margin:0 0 12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{border:1px solid #2b4059;background:#17263a;color:var(--text);padding:10px 13px;border-radius:9px;font-weight:700;cursor:pointer}button.primary{background:#087b5b;border-color:#129b72}button.danger{background:#3a1820;border-color:#74303b;color:#ff9eaa}button:hover{filter:brightness(1.15)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #223044}th{color:var(--muted);font-weight:600}.empty{text-align:center;color:var(--muted);padding:28px}
+.terminal{background:#070c12;border:1px solid #1e3041;border-radius:10px;padding:12px;height:235px;overflow:auto;font:12px/1.7 ui-monospace,SFMono-Regular,monospace;color:#9ee8c6}.terminal .dim{color:#71869d}.terminal .warn{color:#f3ca70}
+.field{display:grid;gap:6px;margin:10px 0}.field label{color:var(--muted);font-size:12px}.field input{width:100%;padding:11px;background:#080f19;border:1px solid #2a3b50;border-radius:9px;color:white}
+.loginbox{background:#0b121d;border:1px solid #26364a;border-radius:12px;padding:15px}.loginbox h3{margin:0 0 6px}.loginbox p{font-size:12px;color:var(--muted);margin:0 0 12px}.foot{color:#71839a;font-size:12px;text-align:center;margin:22px 0 8px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.main{grid-template-columns:1fr}}@media(max-width:420px){.wrap{padding:14px}.grid{gap:9px}.card{padding:13px}.num{font-size:24px}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div class="brand"><div class="mark">⌁</div><div><h1>CYBER HONEYPOT LAB</h1><p class="sub">Interactive defensive security simulator</p></div></div><span class="pill">● LAB MODE · OFFLINE SIMULATION</span></header>
+<div class="notice"><b>Training only:</b> This page simulates honeypot events inside your browser. It does not expose a real server, scan networks, collect passwords, or identify visitors' IP addresses. Never enter real credentials.</div>
+<section class="grid">
+<div class="card stat"><small>Simulated events</small><div class="num" id="events">0</div></div>
+<div class="card stat"><small>High-risk events</small><div class="num red" id="high">0</div></div>
+<div class="card stat"><small>Unique demo sources</small><div class="num" id="sources">0</div></div>
+<div class="card stat"><small>Lab status</small><div class="num green" style="font-size:20px">ACTIVE</div></div>
+</section>
+<section class="main">
+<div class="card"><h2>Event monitor</h2><div class="toolbar"><button class="primary" id="simulate">＋ Simulate attack event</button><button id="burst">Run 5-event demo</button><button class="danger" id="clear">Clear logs</button></div>
+<div style="overflow:auto"><table><thead><tr><th>TIME</th><th>EVENT</th><th>DEMO SOURCE</th><th>SEVERITY</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">No events yet. Start a simulation.</td></tr></tbody></table></div></div>
+<div class="card"><h2>Decoy login endpoint</h2><div class="loginbox"><h3>Restricted admin portal</h3><p>Practice form — submission creates a synthetic event only. Do not enter real usernames or passwords.</p>
+<form id="decoy"><div class="field"><label>DEMO USERNAME</label><input id="username" maxlength="24" placeholder="e.g. test-user" autocomplete="off"></div><div class="field"><label>DEMO PASSWORD</label><input id="password" type="password" maxlength="24" placeholder="Use dummy text only" autocomplete="off"></div><button class="primary" type="submit" style="width:100%">Submit test attempt</button></form></div>
+<h2 style="margin-top:18px">Activity console</h2><div class="terminal" id="console" aria-live="polite"><div><span class="dim">[system]</span> Honeypot simulator initialized.</div><div><span class="dim">[system]</span> Local-only demo mode. No network requests.</div></div></div>
+</section>
+<div class="card" style="margin-top:14px"><h2>What this lab demonstrates</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;color:var(--muted);font-size:13px"><div>🪤 <b style="color:var(--text)">Decoy interaction</b><br>Record a synthetic login attempt without storing the entered password.</div><div>📊 <b style="color:var(--text)">Threat dashboard</b><br>Count events and classify simulated severity.</div><div>🧾 <b style="color:var(--text)">Event logging</b><br>Review timestamps and demo source labels.</div><div>🛡️ <b style="color:var(--text)">Safe boundaries</b><br>No credential harvesting, external scanning, or visitor tracking.</div></div></div>
+<p class="foot">CYBER HONEYPOT LAB · Browser-only educational simulator · Data stays in this page session</p>
+</div>
+<script>
+(()=>{const $=id=>document.getElementById(id);let logs=[];const types=[['Repeated path probing','MEDIUM'],['Decoy admin access','HIGH'],['Unexpected endpoint request','MEDIUM'],['Automated form submission','HIGH'],['Configuration file probe','HIGH'],['Directory enumeration','MEDIUM']];function consoleLine(msg,kind=''){const d=document.createElement('div');d.className=kind;d.textContent='['+new Date().toLocaleTimeString()+'] '+msg;$('console').prepend(d)}function render(){ $('events').textContent=logs.length;$('high').textContent=logs.filter(x=>x.level==='HIGH').length;$('sources').textContent=new Set(logs.map(x=>x.source)).size;const body=$('rows');body.innerHTML='';if(!logs.length){body.innerHTML='<tr><td colspan="4" class="empty">No events yet. Start a simulation.</td></tr>';return}logs.forEach(x=>{const tr=document.createElement('tr');[x.time,x.event,x.source,x.level].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===3)td.className=v==='HIGH'?'red':'yellow';tr.appendChild(td)});body.appendChild(tr)})}function add(event,level='MEDIUM'){const source='LAB-'+String(100+Math.floor(Math.random()*899));const x={time:new Date().toLocaleTimeString(),event,source,level};logs.unshift(x);if(logs.length>60)logs.pop();render();consoleLine(level+' · '+event+' · '+source,level==='HIGH'?'warn':'');} $('simulate').addEventListener('click',()=>{const t=types[Math.floor(Math.random()*types.length)];add(t[0],t[1])});$('burst').addEventListener('click',()=>{let i=0;const run=()=>{if(i++<5){const t=types[Math.floor(Math.random()*types.length)];add(t[0],t[1]);setTimeout(run,220)}};run()});$('clear').addEventListener('click',()=>{logs=[];render();$('console').innerHTML='<div>[system] Session log cleared.</div>'});$('decoy').addEventListener('submit',e=>{e.preventDefault();const u=$('username').value.trim();const p=$('password').value; if(!u&&!p){consoleLine('Empty demo form submitted.','warn');return}add('Decoy login form submission','HIGH');$('password').value='';$('username').value='';consoleLine('Input discarded. No username or password was saved.');});})();
+</script></body></html>
