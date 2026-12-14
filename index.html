@@ -232,6 +232,7 @@ search.addEventListener("input",drawMenu);
 document.getElementById("clear-table").addEventListener("click",()=>{
  if(!selectedTable){alert("Please select a table first.");return}
  if(!confirm("Clear all orders for "+selectedTable+" and mark this table as FREE?"))return;
+ archiveCurrentOrder(selectedTable);
  cart=[];
  tableCarts[selectedTable]=[];
  delete submittedTables[selectedTable];
