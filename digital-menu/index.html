@@ -1,70 +1,41 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050505"><meta name="description" content="Grill Arabia digital food menu"><title>Grill Arabia | Digital Menu</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050608">
+<meta name="description" content="Grill Arabia Poondi — open our digital menu or find us on Google and leave a review.">
+<title>Grill Arabia Poondi | Menu & Reviews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
-:root{color-scheme:dark;--bg:#090908;--panel:#12110e;--gold:#e8b64f;--gold2:#f7d98b;--cream:#fff8e9;--muted:#b6ad9b;--line:#3b3324}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(ellipse at 50% -20%,#302311 0,#090908 48%);color:var(--cream);font-family:'DM Sans',sans-serif}
-.wrap{width:min(1120px,calc(100% - 30px));max-width:1120px;margin:auto;padding:22px 0 48px}
-.hero{text-align:center;padding:30px 12px 28px;border-bottom:1px solid #c89b4538}
-.logo{font-family:'Playfair Display',serif;font-weight:800;font-size:clamp(38px,8vw,68px);letter-spacing:1px;color:var(--gold2);text-shadow:0 8px 30px #0008}.logo span{color:var(--cream)}
-.tag{display:inline-block;background:linear-gradient(135deg,var(--gold2),#bd8327);border:0;color:#171108;font-weight:900;padding:8px 22px;margin-top:10px;letter-spacing:1.3px;border-radius:30px;font-size:10px}
-.sub{color:var(--muted);margin:14px 0 0;font-size:10px;letter-spacing:2.5px;font-weight:800}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
-.card{position:relative;overflow:hidden;background:linear-gradient(145deg,#17150f,#0f0e0b);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 12px 30px #0005}
-.card:before{content:"";position:absolute;inset:6px;border:1px solid #c89b4518;border-radius:9px;pointer-events:none}
-.card h2{position:relative;display:block;margin:0 0 13px;padding:0 0 9px;background:none;color:var(--gold2);font-family:'Playfair Display',serif;font-size:clamp(22px,3.5vw,29px);font-weight:700;letter-spacing:0;text-transform:none;text-align:left;border-radius:0;border-bottom:1px solid #5b4828;text-shadow:none}
-.item{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 2px;border-bottom:1px dashed #4a402e;font-size:13px;line-height:1.4;color:var(--cream)}.item:last-child{border:0}
-.item b{white-space:nowrap;color:var(--gold2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:900}
-.note{position:relative;color:var(--muted);font-size:11px;margin:8px 2px 0}
-.sizes{position:relative;color:var(--gold);font-style:normal;font-weight:700;font-size:10px;letter-spacing:1px;text-align:right;margin:-5px 0 7px}
-.burger-card{min-height:0;padding:18px}.burger-card:before{inset:6px;border:1px solid #c89b4518;background:none}
-.burger-kicker{position:relative;color:var(--gold);font:800 9px 'DM Sans',sans-serif;letter-spacing:3px;text-align:left;margin-bottom:5px}
-.burger-card h2{display:block;width:auto;max-width:100%;margin:0 0 13px;padding:0 0 9px;background:none;color:var(--gold2);font-family:'Playfair Display',serif;font-size:clamp(22px,3.5vw,29px);font-weight:700;letter-spacing:0;text-transform:none;border-bottom:1px solid #5b4828}
-.burger-subtitle{position:relative;color:var(--gold);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:800;letter-spacing:1.5px;margin:0 0 8px}
-.burger-card .item{padding:9px 2px;border-bottom:1px dashed #4a402e;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px}
-.burger-card .item b{color:var(--gold2);font-size:13px}.burger-card .burger-flourish{position:absolute;right:18px;bottom:8px;color:var(--gold);font-size:18px;opacity:.45}
-.contact{text-align:center;margin-top:22px;padding:22px 18px;border:1px solid #72572b;border-radius:14px;color:var(--muted);background:linear-gradient(145deg,#17150f,#0f0e0b);box-shadow:0 12px 30px #0005;line-height:1.8;font-size:12px}
-.contact strong{color:var(--gold2);font:700 22px 'Playfair Display',serif}.contact a{color:var(--gold2);text-decoration:none;font-weight:800}
-.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}
-@media(max-width:680px){.grid{grid-template-columns:1fr}.wrap{width:calc(100% - 24px);padding:12px 0 30px}.hero{padding:28px 8px 24px}.card{padding:16px}.item{font-size:14px}.item b{font-size:14px}.card h2{font-size:25px}.sub{font-size:9px;letter-spacing:1.8px}}
-
-/* PREMIUM LIQUID GLASS DIGITAL MENU */
-:root{color-scheme:dark;--bg:#030405;--panel:rgba(255,255,255,.055);--gold:#d7dce3;--gold2:#fff;--cream:#f7f8fa;--muted:#a7adb8;--line:rgba(255,255,255,.14)}
-body{background:radial-gradient(ellipse at 50% -25%,#242a35 0,transparent 52%),radial-gradient(circle at 100% 40%,#111923 0,transparent 34%),#030405;color:#f7f8fa}
-.hero{border-bottom:1px solid rgba(255,255,255,.14)}
-.logo{color:#fff;text-shadow:0 12px 40px #fff2}.logo span{color:#cbd3df}
-.tag{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.sub{color:#aeb6c2}
-.card,.contact{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);border-radius:20px;backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);box-shadow:0 16px 45px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .35s,border-color .35s,background .35s}
-.card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.085)}
-.card:before{border:1px solid rgba(255,255,255,.055)}
-.card h2,.burger-card h2{color:#fff;border-bottom:1px solid rgba(255,255,255,.16)}
-.item{color:#f3f5f8;border-bottom:1px solid rgba(255,255,255,.11)}
-.item b{color:#fff}
-.sizes,.burger-kicker,.burger-subtitle{color:#b9c2cf}
-.burger-card .item{border-bottom:1px solid rgba(255,255,255,.11);color:#f3f5f8}
-.burger-card .item b{color:#fff}.burger-card .burger-flourish{color:#dce2eb}
-.contact{color:#aeb6c2}.contact strong,.contact a{color:#fff}
-.footer{color:#9ea7b4}
-@keyframes glassRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-.hero{animation:glassRise .65s both}.card{animation:glassRise .7s both}.card:nth-child(2){animation-delay:.04s}.card:nth-child(3){animation-delay:.08s}.card:nth-child(4){animation-delay:.12s}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-
-</style></head><body><main class="wrap"><header class="hero"><div class="logo"><span>Grill</span> Arabia</div><div class="tag">THE REAL TASTE · DIGITAL MENU</div><p class="sub">BIRIYANI · ALFAHAM · SHAWARMA · BURGERS · JUICES</p></header>
-<div class="grid">
-<section class="card"><h2>Biriyani</h2>
-<div class="item"><span>Plain Biriyani (Khushka)</span><b>₹150</b></div><div class="item"><span>Chicken Biriyani</span><b>₹230</b></div><div class="item"><span>Chicken Bucket Biriyani 3-No's</span><b>₹700</b></div><div class="item"><span>Chicken Bucket Biriyani 5-No's</span><b>₹1200</b></div></section>
-<section class="card"><h2>Mandi</h2><div class="sizes">Quarter · Half · Full</div><div class="item"><span>Alfaham Mandhi</span><b>₹300 · ₹650 · ₹1200</b></div><div class="item"><span>Grill Mandhi</span><b>₹300 · ₹650 · ₹1200</b></div><div class="item"><span>Mandhi Rice (Plain)</span><b>₹150</b></div></section>
-<section class="card"><h2>Grill Items</h2><div class="sizes">Quarter · Half · Full</div><div class="item"><span>Grill Chicken</span><b>₹200 · ₹350 · ₹700</b></div><div class="item"><span>Masala Shawaya</span><b>₹200 · ₹350 · ₹700</b></div></section>
-<section class="card"><h2>Shawarma</h2>
-<div class="item"><span>Lebanese Roll / Plate</span><b>₹180 / ₹230</b></div><div class="item"><span>Lebanese Cheese Roll / Plate</span><b>₹200 / ₹250</b></div><div class="item"><span>Lebanese All Meat Roll / Plate</span><b>₹230 / ₹270</b></div><div class="item"><span>Mexican Roll / Plate</span><b>₹190 / ₹260</b></div><div class="item"><span>Mexican Cheese Roll / Plate</span><b>₹220 / ₹270</b></div><div class="item"><span>Mexican All Meat Roll / Plate</span><b>₹240 / ₹290</b></div><div class="item"><span>Grill Spl Roll / Plate</span><b>₹240 / ₹300</b></div></section>
-<section class="card"><h2>Chinese Items</h2>
-<div class="item"><span>Chicken Fried Rice</span><b>₹210</b></div><div class="item"><span>Egg Fried Rice</span><b>₹180</b></div><div class="item"><span>Veg Fried Rice</span><b>₹150</b></div><div class="item"><span>Chicken Noodles</span><b>₹200</b></div><div class="item"><span>Egg Noodles</span><b>₹180</b></div><div class="item"><span>Veg Noodles</span><b>₹150</b></div><div class="item"><span>Chicken 65 Boneless</span><b>₹230</b></div><div class="item"><span>Chilly Chicken</span><b>₹180</b></div><div class="item"><span>Chicken Manchurian</span><b>₹180</b></div><div class="item"><span>Gobi Chilli</span><b>₹160</b></div><div class="item"><span>Panner Chilli</span><b>₹160</b></div><div class="item"><span>Panner Manchurian</span><b>₹160</b></div><div class="item"><span>Tomato Fry</span><b>₹90</b></div></section>
-<section class="card burger-card"><div class="burger-kicker">GRILL ARABIA</div><h2>Burger Menu</h2><div class="burger-subtitle">SPECIAL BURGERS</div><div class="item"><span>Chicken Burger</span><b>₹140</b></div><div class="item"><span>Veg Burger</span><b>₹110</b></div><div class="item"><span>Extra Spicy Burger</span><b>₹150</b></div><div class="item"><span>Grill Arabian Special Burger</span><b>₹190</b></div><div class="burger-flourish">✦</div></section>
-<section class="card"><h2>Sandwich</h2><div class="item"><span>Chicken Sandwich</span><b>₹140</b></div><div class="item"><span>Veg Sandwich</span><b>₹80</b></div><div class="item"><span>Chicken Double</span><b>₹140</b></div><div class="item"><span>Chicken Bread Omelette</span><b>₹50</b></div><div class="item"><span>Double Omelette</span><b>₹50</b></div></section>
-<section class="card"><h2>Shake</h2><div class="item"><span>Sharja Shake</span><b>₹110</b></div><div class="item"><span>Cold Coffee</span><b>₹99</b></div><div class="item"><span>Apple Shake</span><b>₹130</b></div></section>
-<section class="card"><h2>Tea</h2><div class="item"><span>Tea</span><b>₹20</b></div><div class="item"><span>Black Tea</span><b>₹15</b></div><div class="item"><span>Lemon Tea</span><b>₹25</b></div><div class="item"><span>Boost</span><b>₹30</b></div><div class="item"><span>Horlicks</span><b>₹30</b></div><div class="item"><span>Coffee</span><b>₹25</b></div></section>
-<section class="card"><h2>Fresh Lime & Juice's</h2><div class="item"><span>Fresh Lime</span><b>₹50</b></div><div class="item"><span>Mint Lime</span><b>₹60</b></div><div class="item"><span>Ginger Lime</span><b>₹60</b></div><div class="item"><span>Pineapple Juice</span><b>₹80</b></div><div class="item"><span>Orange Juice</span><b>₹80</b></div><div class="item"><span>Watermelon Juice</span><b>₹80</b></div><div class="item"><span>Apple Juice</span><b>₹110</b></div><div class="item"><span>Musambi Juice</span><b>₹80</b></div><div class="item"><span>Papaya Juice</span><b>₹80</b></div></section>
+:root{color-scheme:dark;--gold:#f1bd4d;--white:#f8f8fa;--muted:#aab0ba}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0,#252b36 0,transparent 48%),#050608;color:var(--white);font-family:'DM Sans',sans-serif}
+main{width:min(100%,480px);text-align:center;padding:34px 24px 28px;border:1px solid #ffffff22;border-radius:26px;background:rgba(255,255,255,.055);backdrop-filter:blur(20px);box-shadow:0 24px 80px #0009}
+.logo{font:800 clamp(38px,10vw,54px)/1 'Playfair Display',serif;letter-spacing:.5px}.logo span{color:var(--gold)}
+.tag{margin:12px 0 0;color:var(--gold);font-size:10px;font-weight:900;letter-spacing:3px}
+.location{margin:10px 0 28px;color:var(--muted);font-size:12px;letter-spacing:1.5px}
+h1{font:700 23px 'Playfair Display',serif;margin:0 0 8px}p{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 22px}
+.actions{display:grid;gap:13px}
+a{display:flex;align-items:center;justify-content:center;gap:12px;min-height:62px;padding:15px 18px;border-radius:15px;text-decoration:none;font-size:13px;font-weight:900;letter-spacing:.7px;transition:transform .2s,filter .2s}
+a:active{transform:scale(.98)}.menu{background:linear-gradient(135deg,#ffe39a,#d99b2d);color:#171108;box-shadow:0 10px 30px #e5ad3c33}
+.review{background:rgba(255,255,255,.07);border:1px solid #ffffff35;color:#fff}
+.icon{font-size:20px}.hint{margin:18px 0 0;font-size:10px;color:#858d99}
+footer{margin-top:26px;padding-top:18px;border-top:1px solid #ffffff18;color:#818995;font-size:10px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<main>
+<div class="logo"><span>Grill</span> Arabia</div>
+<div class="tag">THE REAL TASTE</div>
+<div class="location">POONDI · KODAIKANAL</div>
+<h1>Welcome to Grill Arabia</h1>
+<p>Choose where you would like to go.</p>
+<div class="actions">
+<a class="menu" href="../premium-digital-menu/"><span class="icon">🍽️</span> VIEW DIGITAL MENU</a>
+<a class="review" href="https://www.google.com/search?client=ms-android-oppo-rvo3&hs=LRBr&sca_esv=a3dd853a1ba13ef4&sxsrf=AKL5yDjcJw75UN4ZlSeZv7kLRr4Z48Hzrg:1797286958477&q=Gril+arabia+restaurant+poondi&si=AE1YtOpq69kQPYJq7TIn_jext5SiMwQcb6Hqfr7QepP6tJJpj3fBspZ7SIr0wz5cI-JfNzyjf920uIwgkDcNOCih12Gpngyk_quQoLYPv4VzFzFbUBdJYqE54yU6jyMvJsjnLFL1qhcYz6Zxwm92cAVkGyvbSZxhtw%3D%3D&sa=X&sqi=2&ved=2ahUKEwi5seDV99OYAxXHSGwGHe6KOKEQ554EegQIIBAA&ictx=1&biw=501&bih=989&dpr=2.16#ebo=0" target="_blank" rel="noopener noreferrer"><span class="icon">⭐</span> GOOGLE REVIEWS</a>
 </div>
-<div class="contact"><strong>Grill Arabia Restaurant</strong><br>Mannavanur near High School Opposite<br><a href="tel:+918489546495">+91 84895 46495</a></div><div class="footer">Thank you for visiting Grill Arabia · The Real Taste</div></main></body></html>
+<div class="hint">Enjoyed your food? Share your experience on Google.</div>
+<footer>GRILL ARABIA · THE REAL TASTE</footer>
+</main>
+</body>
+</html>
