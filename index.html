@@ -109,7 +109,7 @@
    <div id="cart-lines"></div>
    <div class="cart-total"><span>Subtotal</span><span id="cart-total">₹0</span></div>
    <button class="checkout" id="checkout">SEND ORDER ON WHATSAPP ↗</button>
-   <div id="whatsapp-send-options" hidden style="margin-top:12px;padding:14px;border:1px solid #66532d;background:#17130b;border-radius:8px"><div style="color:#f4b52c;font-weight:900;margin-bottom:10px">SEND ORDER TO BOTH NUMBERS</div><div style="display:grid;gap:9px"><a id="send-whatsapp-one" class="checkout" style="display:block;text-align:center;text-decoration:none;margin:0" target="_blank" rel="noopener">OPEN WHATSAPP · 84895 46495</a><a id="send-whatsapp-two" class="checkout" style="display:block;text-align:center;text-decoration:none;margin:0;background:#25d366" target="_blank" rel="noopener">OPEN WHATSAPP · 78998 90719</a></div><p class="cart-hint">രണ്ട് ലിങ്കുകളും ഓരോന്നായി തുറന്ന് WhatsApp-ൽ Send അമർത്തുക.</p></div>
+   <div id="whatsapp-send-options" hidden style="margin-top:12px;padding:14px;border:1px solid #66532d;background:#17130b;border-radius:8px"><div style="color:#f4b52c;font-weight:900;margin-bottom:10px">SEND ORDER TO BOTH NUMBERS</div><div style="display:grid;gap:9px"><a id="send-whatsapp-one" class="checkout" style="display:block;text-align:center;text-decoration:none;margin:0" target="_blank" rel="noopener">OPEN WHATSAPP · ASHIK</a><a id="send-whatsapp-two" class="checkout" style="display:block;text-align:center;text-decoration:none;margin:0;background:#25d366" target="_blank" rel="noopener">OPEN WHATSAPP · JAMAL</a></div><p class="cart-hint">രണ്ട് ലിങ്കുകളും ഓരോന്നായി തുറന്ന് WhatsApp-ൽ Send അമർത്തുക.</p></div>
    <p class="cart-hint">New items added to this table will be added to its existing order.</p>
   </div></section>
  </div>
@@ -248,7 +248,7 @@ function showWhatsAppSendOptions(msg,onBothOpened){
  two.href="https://wa.me/917899890719?text="+encodeURIComponent(msg);
  panel.hidden=false;
  let opened=new Set();
- const mark=(key)=>{opened.add(key);const link=key==="one"?one:two;link.textContent=(key==="one"?"✓ OPENED · 84895 46495":"✓ OPENED · 78998 90719");if(opened.size===2){onBothOpened();}};
+ const mark=(key)=>{opened.add(key);const link=key==="one"?one:two;link.textContent=(key==="one"?"✓ OPENED · ASHIK":"✓ OPENED · JAMAL");if(opened.size===2){onBothOpened();}};
  one.onclick=()=>mark("one");
  two.onclick=()=>mark("two");
  panel.scrollIntoView({behavior:"smooth",block:"center"});
