@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:16px system-ui,Arial,sans-serif;padding:18px 12px 40px}
 main{max-width:850px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-size:20px;font-weight:800;letter-spacing:1.5px;color:var(--gold)}.sub{font-size:12px;color:var(--muted)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label,.colhead{display:block;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:7px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}.summary-table{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,220px);gap:8px;align-items:center}.summary-table .sum-head{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1px;padding:0 4px 7px}.summary-table .sum-label{font-weight:750;padding:10px 4px;border-top:1px solid var(--line)}.summary-table input{margin:4px 0}.field label,.colhead{display:block;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:7px}
 input{width:100%;min-width:0;background:#090909;color:white;border:1px solid #444;border-radius:9px;padding:12px;font:inherit;outline:none}input:focus{border-color:var(--gold)}
 h2{font-size:15px;letter-spacing:1.5px;color:var(--gold);margin:0 0 14px}
 .tablehead,.itemrow{display:grid;grid-template-columns:minmax(0,1fr) 70px 100px 48px 34px;gap:6px;align-items:center}
@@ -36,12 +36,13 @@ button.secondary{background:#292929;color:#eee;border:1px solid #444}
 <div class="actions"><button id="add">＋ ADD ITEM</button><button class="secondary" id="print">PRINT / SAVE PDF</button><button class="secondary" id="clear">CLEAR THIS DAY</button></div>
 </section>
 <section class="panel total"><span>TOTAL PURCHASE (STARRED ITEMS EXCLUDED)</span><strong id="total">₹0.00</strong></section>
-<section class="panel"><h2>DAILY SUMMARY</h2><div class="summary">
-<div class="field"><label for="systemSale">SYSTEM SALE (₹)</label><input id="systemSale" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter amount"></div>
-<div class="field"><label for="purchase">PURCHASE (₹)</label><input id="purchase" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter amount"></div>
-<div class="field"><label for="cash">CASH (₹)</label><input id="cash" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount"></div>
-<div class="field"><label for="jeep">JEEP (₹)</label><input id="jeep" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount"></div>
-<div class="field"><label for="cashDifference">CASH DIFFERENCE (₹)</label><input id="cashDifference" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount"></div>
+<section class="panel"><h2>DAILY SUMMARY</h2><div class="summary-table">
+<div class="sum-head">DETAIL</div><div class="sum-head">AMOUNT ₹</div>
+<div class="sum-label">SYSTEM SALE</div><input id="systemSale" aria-label="System Sale amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter amount">
+<div class="sum-label">PURCHASE</div><input id="purchase" aria-label="Purchase amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter amount">
+<div class="sum-label">CASH</div><input id="cash" aria-label="Cash amount" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount">
+<div class="sum-label">GPAY</div><input id="jeep" aria-label="GPay amount" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount">
+<div class="sum-label">CASH DIFFERENCE</div><input id="cashDifference" aria-label="Cash Difference amount" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount">
 </div></section>
 <div class="note">Your entries are saved automatically on this device, separately for each date. Open this page once while online so it can be available offline later. Use the same browser on this phone to see your saved entries.</div>
 </main>
