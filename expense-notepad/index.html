@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:16px system-ui,Arial,sans-serif;padding:18px 12px 40px}
 main{max-width:850px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{font-size:20px;font-weight:800;letter-spacing:1.5px;color:var(--gold)}.sub{font-size:12px;color:var(--muted)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}.summary-boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.summary-box{background:#090909;border:1px solid #444;border-radius:10px;padding:10px}.summary-box label{display:block;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:7px}.summary-box input{padding:12px;font-size:15px}.field label,.colhead{display:block;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:7px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}.summary-boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px}.summary-box{background:#090909;border:1px solid #444;border-radius:10px;padding:10px}.summary-box label{display:block;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:7px}.summary-box input{padding:12px;font-size:15px}.calc-value{font-size:20px;font-weight:850;color:var(--gold);font-variant-numeric:tabular-nums;padding:8px 0}.calc-status{font-size:12px;font-weight:850;letter-spacing:1px;color:var(--muted)}.field label,.colhead{display:block;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:7px}
 input{width:100%;min-width:0;background:#090909;color:white;border:1px solid #444;border-radius:9px;padding:12px;font:inherit;outline:none}input:focus{border-color:var(--gold)}
 h2{font-size:15px;letter-spacing:1.5px;color:var(--gold);margin:0 0 14px}
 .tablehead,.itemrow{display:grid;grid-template-columns:minmax(0,1fr) 70px 100px 48px 34px;gap:6px;align-items:center}
@@ -42,7 +42,9 @@ button.secondary{background:#292929;color:#eee;border:1px solid #444}
 <div class="summary-box"><label for="purchase">PURCHASE (₹)</label><input id="purchase" aria-label="Purchase amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter amount"></div>
 <div class="summary-box"><label for="cash">CASH (₹)</label><input id="cash" aria-label="Cash amount" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount"></div>
 <div class="summary-box"><label for="jeep">GPAY (₹)</label><input id="jeep" aria-label="GPay amount" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount"></div>
-<div class="summary-box"><label for="cashDifference">CASH DIFFERENCE (₹)</label><input id="cashDifference" aria-label="Cash Difference amount" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount"></div>
+<div class="summary-box"><label>GPAY + CASH + PURCHASE TOTAL (₹)</label><div id="paymentTotal" class="calc-value">₹0.00</div></div>
+<div class="summary-box"><label>AFTER OPENING BALANCE (₹)</label><div id="afterOB" class="calc-value">₹0.00</div></div>
+<div class="summary-box"><label>SHORT / EXCESS (₹)</label><div id="cashDifference" class="calc-value">₹0.00</div><div id="differenceStatus" class="calc-status">Enter amounts</div></div>
 </div></section>
 <section class="panel"><h2>ADDITIONAL DETAILS</h2><div class="summary-boxes">
 <div class="summary-box"><label for="salaryTotal">SALARY AMOUNT TOTAL (₹)</label><input id="salaryTotal" aria-label="Salary Amount Total" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter total salary"></div>
@@ -58,11 +60,21 @@ const today=new Date();const localDate=new Date(today.getTime()-today.getTimezon
 $('date').value=localDate;
 let entries=[];
 function key(){return 'shop-expense-'+$('date').value}
-function save(){try{const summary={};['systemSale','obSummary','purchase','cash','jeep','cashDifference','salaryTotal','cashBalance','extraNote'].forEach(id=>summary[id]=$(id).value);localStorage.setItem(key(),JSON.stringify({ob:$('ob').value,entries,summary,updatedAt:new Date().toISOString()}));$('saveState').textContent='● AUTO-SAVED ON THIS PHONE';calc();return true}catch(err){$('saveState').textContent='● SAVE ERROR · DEVICE STORAGE FULL';return false}}
+function save(){try{const summary={};['systemSale','obSummary','purchase','cash','jeep','salaryTotal','cashBalance','extraNote'].forEach(id=>summary[id]=$(id).value);localStorage.setItem(key(),JSON.stringify({ob:$('ob').value,entries,summary,updatedAt:new Date().toISOString()}));$('saveState').textContent='● AUTO-SAVED ON THIS PHONE';calc();return true}catch(err){$('saveState').textContent='● SAVE ERROR · DEVICE STORAGE FULL';return false}}
 function draw(){rows.innerHTML='';entries.forEach((e,i)=>{const r=document.createElement('div');r.className='itemrow';r.innerHTML='<input aria-label="Item name" placeholder="Item name" data-f="name"><input aria-label="Quantity" type="number" min="0" step="any" inputmode="decimal" placeholder="0" data-f="qty"><input aria-label="Amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" data-f="amount"><input class="starbox" aria-label="Exclude from total" title="Star to exclude this item from total" type="checkbox" data-f="star"><button class="remove" aria-label="Remove item">×</button>';if(e.star)r.classList.add('starred');r.querySelectorAll('input').forEach(inp=>{if(inp.type==='checkbox'){inp.checked=!!e.star;inp.addEventListener('change',()=>{entries[i].star=inp.checked;draw();save()})}else{inp.value=e[inp.dataset.f]??'';inp.addEventListener('input',()=>{entries[i][inp.dataset.f]=inp.value;save()})}});r.querySelector('button').addEventListener('click',()=>{entries.splice(i,1);draw();save()});rows.appendChild(r)});calc()}
-function calc(){const total=entries.reduce((s,e)=>s+(!e.star?(Number(e.amount)||0):0),0);$('total').textContent='₹'+total.toFixed(2)}
-function load(){try{const d=JSON.parse(localStorage.getItem(key())||'null');$('ob').value=d?.ob||'';entries=d?.entries||[];['systemSale','obSummary','purchase','cash','jeep','cashDifference','salaryTotal','cashBalance','extraNote'].forEach(id=>$(id).value=d?.summary?.[id]||'');draw();$('saveState').textContent=d?'● RESTORED SAVED ENTRIES':'● NEW DAY · READY TO SAVE'}catch(err){entries=[];$('saveState').textContent='● COULD NOT READ SAVED DATA';draw()}}
-$('ob').addEventListener('input',save);['systemSale','obSummary','purchase','cash','jeep','cashDifference','salaryTotal','cashBalance','extraNote'].forEach(id=>$(id).addEventListener('input',save));
+function calc(){const total=entries.reduce((s,e)=>s+(!e.star?(Number(e.amount)||0):0),0);$('total').textContent='₹'+total.toFixed(2);calcSummary()}
+function calcSummary(){
+ const gpay=Number($('jeep').value)||0, cash=Number($('cash').value)||0, purchase=Number($('purchase').value)||0;
+ const ob=Number($('ob').value)||0, sale=Number($('systemSale').value)||0;
+ const payments=gpay+cash+purchase, after=payments-ob, diff=after-sale;
+ const money=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ $('paymentTotal').textContent=money(payments);$('afterOB').textContent=money(after);
+ $('cashDifference').textContent=money(Math.abs(diff));
+ $('differenceStatus').textContent=(diff>0?'EXCESS':diff<0?'SHORT':'BALANCED');
+ $('differenceStatus').style.color=diff>0?'#9be4a4':diff<0?'#ff9292':'var(--muted)';
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(key())||'null');$('ob').value=d?.ob||d?.summary?.obSummary||'';entries=d?.entries||[];['systemSale','purchase','cash','jeep','salaryTotal','cashBalance','extraNote'].forEach(id=>$(id).value=d?.summary?.[id]||'');$('obSummary').value=$('ob').value;draw();$('saveState').textContent=d?'● RESTORED SAVED ENTRIES':'● NEW DAY · READY TO SAVE'}catch(err){entries=[];$('saveState').textContent='● COULD NOT READ SAVED DATA';draw()}}
+$('ob').addEventListener('input',()=>{$('obSummary').value=$('ob').value;save()});$('obSummary').addEventListener('input',()=>{$('ob').value=$('obSummary').value;save()});['systemSale','purchase','cash','jeep','salaryTotal','cashBalance','extraNote'].forEach(id=>$(id).addEventListener('input',save));
 $('date').addEventListener('change',()=>{load()});
 // Persist the latest edits when the page is refreshed, hidden, or closed.
 window.addEventListener('pagehide',save);
@@ -71,7 +83,7 @@ window.addEventListener('beforeunload',save);
 
 $('add').addEventListener('click',()=>{entries.push({name:'',qty:'',amount:''});draw();save();rows.lastElementChild?.querySelector('input')?.focus()});
 $('print').addEventListener('click',()=>window.print());
-$('clear').addEventListener('click',()=>{if(confirm('Clear all entries for this date? This cannot be undone.')){localStorage.removeItem(key());$('ob').value='';['systemSale','obSummary','purchase','cash','jeep','cashDifference','salaryTotal','cashBalance','extraNote'].forEach(id=>$(id).value='');entries=[];draw();$('saveState').textContent='● Cleared'}})
+$('clear').addEventListener('click',()=>{if(confirm('Clear all entries for this date? This cannot be undone.')){localStorage.removeItem(key());$('ob').value='';['systemSale','obSummary','purchase','cash','jeep','salaryTotal','cashBalance','extraNote'].forEach(id=>$(id).value='');$('paymentTotal').textContent='₹0.00';$('afterOB').textContent='₹0.00';$('cashDifference').textContent='₹0.00';$('differenceStatus').textContent='Enter amounts';entries=[];draw();$('saveState').textContent='● Cleared'}})
 function updateConnection(){const offline=!navigator.onLine;$('saveState').textContent=offline?'● OFFLINE · SAVING ON THIS PHONE':'● ONLINE · SAVING ON THIS PHONE'}
 window.addEventListener('online',updateConnection);window.addEventListener('offline',updateConnection);
 if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{await navigator.serviceWorker.register('sw.js');updateConnection()}catch(e){$('saveState').textContent='● Offline setup needs one online reload'}})}
