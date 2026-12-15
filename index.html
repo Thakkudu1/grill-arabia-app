@@ -249,6 +249,7 @@ document.getElementById("checkout").addEventListener("click",()=>{
   const lines=runningItems.map(x=>"• "+x.name+" x "+x.runningQty).join("\n");
   const msg="*GRILL ARABIA*\n*RUNNING ORDER*\n*"+(selectedTable.startsWith("P")?"Parcel: ":"Table: ")+selectedTable+"*\n\n"+lines;
   window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
+  window.open("https://wa.me/917899890719?text="+encodeURIComponent(msg),"_blank");
   runningItems.forEach(x=>{x.runningQty=0});
   tableCarts[selectedTable]=cart;
   saveOrders();
@@ -259,6 +260,7 @@ document.getElementById("checkout").addEventListener("click",()=>{
  const lines=cart.map(x=>"• "+x.name+" x "+x.qty+" = "+money(x.price*x.qty)).join("\n");
  const msg="*GRILL ARABIA - ORDER*\n\n"+(selectedTable.startsWith("P")?"Parcel: ":"Table: ")+selectedTable+"\n\n*ORDER ITEMS*\n"+lines+"\n\n*Total: "+money(total)+"*";
  window.open("https://wa.me/918489546495?text="+encodeURIComponent(msg),"_blank");
+  window.open("https://wa.me/917899890719?text="+encodeURIComponent(msg),"_blank");
  submittedTables[selectedTable]=true;
  saveOrders();
 });
