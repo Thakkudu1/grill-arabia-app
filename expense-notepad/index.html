@@ -52,12 +52,17 @@ const today=new Date();const localDate=new Date(today.getTime()-today.getTimezon
 $('date').value=localDate;
 let entries=[];
 function key(){return 'shop-expense-'+$('date').value}
-function save(){const summary={};['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>summary[id]=$(id).value);localStorage.setItem(key(),JSON.stringify({ob:$('ob').value,entries,summary}));$('saveState').textContent='● Saved on this device';calc()}
+function save(){try{const summary={};['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>summary[id]=$(id).value);localStorage.setItem(key(),JSON.stringify({ob:$('ob').value,entries,summary,updatedAt:new Date().toISOString()}));$('saveState').textContent='● AUTO-SAVED ON THIS PHONE';calc();return true}catch(err){$('saveState').textContent='● SAVE ERROR · DEVICE STORAGE FULL';return false}}
 function draw(){rows.innerHTML='';entries.forEach((e,i)=>{const r=document.createElement('div');r.className='itemrow';r.innerHTML='<input aria-label="Item name" placeholder="Item name" data-f="name"><input aria-label="Quantity" type="number" min="0" step="any" inputmode="decimal" placeholder="0" data-f="qty"><input aria-label="Amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" data-f="amount"><input class="starbox" aria-label="Exclude from total" title="Star to exclude this item from total" type="checkbox" data-f="star"><button class="remove" aria-label="Remove item">×</button>';if(e.star)r.classList.add('starred');r.querySelectorAll('input').forEach(inp=>{if(inp.type==='checkbox'){inp.checked=!!e.star;inp.addEventListener('change',()=>{entries[i].star=inp.checked;draw();save()})}else{inp.value=e[inp.dataset.f]??'';inp.addEventListener('input',()=>{entries[i][inp.dataset.f]=inp.value;save()})}});r.querySelector('button').addEventListener('click',()=>{entries.splice(i,1);draw();save()});rows.appendChild(r)});calc()}
 function calc(){const total=entries.reduce((s,e)=>s+(!e.star?(Number(e.amount)||0):0),0);$('total').textContent='₹'+total.toFixed(2)}
-function load(){const d=JSON.parse(localStorage.getItem(key())||'null');$('ob').value=d?.ob||'';entries=d?.entries||[];['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).value=d?.summary?.[id]||'');draw();$('saveState').textContent=d?'● Saved on this device':'● New day'}
+function load(){try{const d=JSON.parse(localStorage.getItem(key())||'null');$('ob').value=d?.ob||'';entries=d?.entries||[];['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).value=d?.summary?.[id]||'');draw();$('saveState').textContent=d?'● RESTORED SAVED ENTRIES':'● NEW DAY · READY TO SAVE'}catch(err){entries=[];$('saveState').textContent='● COULD NOT READ SAVED DATA';draw()}}
 $('ob').addEventListener('input',save);['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).addEventListener('input',save));
-$('date').addEventListener('change',load);
+$('date').addEventListener('change',()=>{load()});
+// Persist the latest edits when the page is refreshed, hidden, or closed.
+window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+window.addEventListener('beforeunload',save);
+
 $('add').addEventListener('click',()=>{entries.push({name:'',qty:'',amount:''});draw();save();rows.lastElementChild?.querySelector('input')?.focus()});
 $('print').addEventListener('click',()=>window.print());
 $('clear').addEventListener('click',()=>{if(confirm('Clear all entries for this date? This cannot be undone.')){localStorage.removeItem(key());$('ob').value='';['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).value='');entries=[];draw();$('saveState').textContent='● Cleared'}})
