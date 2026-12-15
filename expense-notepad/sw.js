@@ -1,4 +1,4 @@
-const CACHE='shop-expense-notepad-v2';
+const CACHE='shop-expense-notepad-v3';
 const FILES=['./','./index.html','./manifest.json'];
 self.addEventListener('install',event=>{
   self.skipWaiting();
