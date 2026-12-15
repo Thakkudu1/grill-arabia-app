@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="Monthly sales notepad with automatic total">
+<link rel="manifest" href="manifest.json">
+<title>Monthly Sales Sheet</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--line:#343434;--gold:#f5c542;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font:16px system-ui,Arial,sans-serif;padding:18px 12px 40px}
+main{max-width:720px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.brand{font-size:21px;font-weight:850;letter-spacing:1.4px;color:var(--gold)}.sub,.saved,.hint{font-size:12px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:12px 0}
+h2{font-size:15px;letter-spacing:1.5px;color:var(--gold);margin:0 0 14px}
+.monthrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.monthrow label,.colhead{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:1px}
+input{width:100%;min-width:0;background:#090909;color:#fff;border:1px solid #444;border-radius:9px;padding:12px;font:inherit;outline:none}
+input:focus{border-color:var(--gold)}input[type=month]{max-width:190px}
+.tablehead,.dayrow{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;align-items:center}
+.tablehead{padding:0 4px 9px;border-bottom:1px solid var(--line)}.colhead{font-size:11px}
+.dayrow{padding:8px 4px;border-bottom:1px solid #292929}.dayrow:last-child{border-bottom:0}
+.daylabel{font-weight:750;color:#eee}.daylabel small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.amount{font-variant-numeric:tabular-nums;text-align:right;font-weight:650}
+.total{display:flex;align-items:center;justify-content:space-between;gap:10px}.total span{font-size:13px;font-weight:850;letter-spacing:1px;color:var(--gold)}.total strong{font-size:clamp(23px,6vw,32px);color:var(--gold);font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:9px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:11px 15px;font-weight:750;background:var(--gold);color:#171300;font-size:14px}button.secondary{background:#292929;color:#eee;border:1px solid #444}
+.hint{line-height:1.5;margin:12px 2px 0}.saved{color:#9be4a4}
+@media(max-width:390px){body{padding:12px 8px 30px}.panel{padding:12px}.tablehead,.dayrow{grid-template-columns:65px minmax(0,1fr);gap:7px}.dayrow input{padding:10px 8px}.brand{font-size:18px}}
+@media print{body{background:#fff;color:#111;padding:0}.panel{background:#fff;border:1px solid #bbb;break-inside:avoid}.brand,h2,.monthrow label,.colhead,.total span,.total strong,.daylabel{color:#111}.daylabel small,.hint,.saved,.actions{display:none!important}input{background:#fff;color:#111;border:1px solid #bbb;padding:7px}.dayrow{border-color:#ddd}.top{margin-bottom:8px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">MONTHLY SALES SHEET</div><div class="sub">DAILY SALES · AUTOMATIC MONTHLY TOTAL</div></div><div class="saved" id="saveState">● READY</div></header>
+<section class="panel monthrow"><label for="month">SELECT MONTH</label><input id="month" type="month"></section>
+<section class="panel"><h2>SALES</h2>
+<div class="tablehead"><span class="colhead">DAY / DATE</span><span class="colhead">SALES AMOUNT (₹)</span></div>
+<div id="days"></div>
+</section>
+<section class="panel total"><span>TOTAL MONTHLY SALES</span><strong id="total">₹0.00</strong></section>
+<section class="panel"><div class="actions"><button id="print">PRINT / SAVE PDF</button><button class="secondary" id="clear">CLEAR THIS MONTH</button></div><p class="hint">Your amounts are saved automatically on this phone. Select another month to enter its sales separately. Open this page once while online so it can work offline later. Use the same browser on this device to access saved entries.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), daysBox=$('days');
+const now=new Date(), localMonth=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,7);
+$('month').value=localMonth;
+let values=[];
+const storageKey=()=> 'monthly-sales-sheet-'+$('month').value;
+const money=n=>'₹'+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function save(){try{localStorage.setItem(storageKey(),JSON.stringify(values));$('saveState').textContent='● AUTO-SAVED';calc()}catch(e){$('saveState').textContent='● SAVE ERROR'} }
+function calc(){const total=values.reduce((sum,v)=>sum+(Number(v)||0),0);$('total').textContent=money(total)}
+function draw(){daysBox.innerHTML='';const [year,month]=$('month').value.split('-').map(Number);const count=new Date(year,month,0).getDate();
+for(let i=0;i<count;i++){const date=new Date(year,month-1,i+1);const row=document.createElement('div');row.className='dayrow';
+const label=document.createElement('div');label.className='daylabel';label.innerHTML=String(i+1).padStart(2,'0')+'<small>'+date.toLocaleDateString('en-IN',{weekday:'short'})+'</small>';
+const input=document.createElement('input');input.className='amount';input.type='number';input.inputMode='decimal';input.min='0';input.step='0.01';input.placeholder='Enter sale';input.setAttribute('aria-label','Sales amount for day '+(i+1));input.value=values[i]??'';
+input.addEventListener('input',()=>{values[i]=input.value;save()});row.append(label,input);daysBox.appendChild(row)}
+calc()}
+function load(){try{const stored=JSON.parse(localStorage.getItem(storageKey())||'null');const [year,month]=$('month').value.split('-').map(Number);const count=new Date(year,month,0).getDate();values=Array.from({length:count},(_,i)=>stored?.[i]??'');$('saveState').textContent=stored?'● SAVED DATA LOADED':'● NEW MONTH';draw()}catch(e){values=[];draw();$('saveState').textContent='● STORAGE ERROR'}}
+$('month').addEventListener('change',load);
+$('print').addEventListener('click',()=>window.print());
+$('clear').addEventListener('click',()=>{if(confirm('Clear all sales amounts for this month? This cannot be undone.')){localStorage.removeItem(storageKey());load();$('saveState').textContent='● MONTH CLEARED'}});
+window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+function connection(){if(!navigator.onLine)$('saveState').textContent='● OFFLINE · SAVING ON DEVICE'}
+window.addEventListener('offline',connection);
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+load();connection();
+</script></body></html>
