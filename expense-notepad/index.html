@@ -38,6 +38,7 @@ button.secondary{background:#292929;color:#eee;border:1px solid #444}
 <section class="panel total"><span>TOTAL PURCHASE (STARRED ITEMS EXCLUDED)</span><strong id="total">₹0.00</strong></section>
 <section class="panel"><h2>DAILY SUMMARY</h2><div class="summary-boxes">
 <div class="summary-box"><label for="systemSale">SYSTEM SALE (₹)</label><input id="systemSale" aria-label="System Sale amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter amount"></div>
+<div class="summary-box"><label for="obSummary">OB (₹)</label><input id="obSummary" aria-label="OB amount" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount"></div>
 <div class="summary-box"><label for="purchase">PURCHASE (₹)</label><input id="purchase" aria-label="Purchase amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter amount"></div>
 <div class="summary-box"><label for="cash">CASH (₹)</label><input id="cash" aria-label="Cash amount" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount"></div>
 <div class="summary-box"><label for="jeep">GPAY (₹)</label><input id="jeep" aria-label="GPay amount" type="number" inputmode="decimal" step="0.01" placeholder="Enter amount"></div>
@@ -51,15 +52,15 @@ const today=new Date();const localDate=new Date(today.getTime()-today.getTimezon
 $('date').value=localDate;
 let entries=[];
 function key(){return 'shop-expense-'+$('date').value}
-function save(){const summary={};['systemSale','purchase','cash','jeep','cashDifference'].forEach(id=>summary[id]=$(id).value);localStorage.setItem(key(),JSON.stringify({ob:$('ob').value,entries,summary}));$('saveState').textContent='● Saved on this device';calc()}
+function save(){const summary={};['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>summary[id]=$(id).value);localStorage.setItem(key(),JSON.stringify({ob:$('ob').value,entries,summary}));$('saveState').textContent='● Saved on this device';calc()}
 function draw(){rows.innerHTML='';entries.forEach((e,i)=>{const r=document.createElement('div');r.className='itemrow';r.innerHTML='<input aria-label="Item name" placeholder="Item name" data-f="name"><input aria-label="Quantity" type="number" min="0" step="any" inputmode="decimal" placeholder="0" data-f="qty"><input aria-label="Amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" data-f="amount"><input class="starbox" aria-label="Exclude from total" title="Star to exclude this item from total" type="checkbox" data-f="star"><button class="remove" aria-label="Remove item">×</button>';if(e.star)r.classList.add('starred');r.querySelectorAll('input').forEach(inp=>{if(inp.type==='checkbox'){inp.checked=!!e.star;inp.addEventListener('change',()=>{entries[i].star=inp.checked;draw();save()})}else{inp.value=e[inp.dataset.f]??'';inp.addEventListener('input',()=>{entries[i][inp.dataset.f]=inp.value;save()})}});r.querySelector('button').addEventListener('click',()=>{entries.splice(i,1);draw();save()});rows.appendChild(r)});calc()}
 function calc(){const total=entries.reduce((s,e)=>s+(!e.star?(Number(e.amount)||0):0),0);$('total').textContent='₹'+total.toFixed(2)}
-function load(){const d=JSON.parse(localStorage.getItem(key())||'null');$('ob').value=d?.ob||'';entries=d?.entries||[];['systemSale','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).value=d?.summary?.[id]||'');draw();$('saveState').textContent=d?'● Saved on this device':'● New day'}
-$('ob').addEventListener('input',save);['systemSale','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).addEventListener('input',save));
+function load(){const d=JSON.parse(localStorage.getItem(key())||'null');$('ob').value=d?.ob||'';entries=d?.entries||[];['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).value=d?.summary?.[id]||'');draw();$('saveState').textContent=d?'● Saved on this device':'● New day'}
+$('ob').addEventListener('input',save);['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).addEventListener('input',save));
 $('date').addEventListener('change',load);
 $('add').addEventListener('click',()=>{entries.push({name:'',qty:'',amount:''});draw();save();rows.lastElementChild?.querySelector('input')?.focus()});
 $('print').addEventListener('click',()=>window.print());
-$('clear').addEventListener('click',()=>{if(confirm('Clear all entries for this date? This cannot be undone.')){localStorage.removeItem(key());$('ob').value='';['systemSale','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).value='');entries=[];draw();$('saveState').textContent='● Cleared'}})
+$('clear').addEventListener('click',()=>{if(confirm('Clear all entries for this date? This cannot be undone.')){localStorage.removeItem(key());$('ob').value='';['systemSale','obSummary','purchase','cash','jeep','cashDifference'].forEach(id=>$(id).value='');entries=[];draw();$('saveState').textContent='● Cleared'}})
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 load();if(!entries.length){entries.push({name:'',qty:'',amount:''});draw()}
 </script></body></html>
