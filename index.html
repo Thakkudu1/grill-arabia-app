@@ -158,6 +158,23 @@ const tableCarts=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaTa
 const submittedTables=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaSubmittedTables")||"{}")}catch(e){return {}}})();
 for(let i=1;i<=7;i++){for(const prefix of ["T","P"]){const id=prefix+i;if(!Array.isArray(tableCarts[id]))tableCarts[id]=[]}}
 const grid=document.getElementById("grid"),chips=document.getElementById("chips"),search=document.getElementById("search");
+const shortCodes={
+ "Alfaham Mandi - Full":["AMF"],
+ "Alfaham Mandi - Half":["AMH"],
+ "Alfaham Mandi - Quarter":["AMQ"],
+ "Grill Mandi - Full":["GMF"],
+ "Grill Mandi - Half":["GMH"],
+ "Grill Mandi - Quarter":["GMQ"],
+ "Chicken Biriyani":["CMB","CBR"],
+ "Porotta":["PO"],
+ "Chicken Fried Rice":["CFR"],
+ "Veg Fried Rice":["VFR"],
+ "Egg Fried Rice":["EFR"],
+ "Chicken Noodles":["CND"],
+ "Veg Noodles":["VND"],
+ "Egg Noodles":["END"],
+ "Double Omelette":["DM","OM"]
+};
 const cats=["All",...sections.map(s=>s.title)];
 const money=n=>"₹"+Number(n).toLocaleString("en-IN");
 function saveOrders(){localStorage.setItem("grillArabiaTableOrders",JSON.stringify(tableCarts));localStorage.setItem("grillArabiaSubmittedTables",JSON.stringify(submittedTables))}
@@ -239,9 +256,10 @@ document.getElementById("close-order-history").addEventListener("click",()=>docu
 function drawMenu(){
  chips.innerHTML=cats.map(c=>'<button class="chip '+(active===c?'active':'')+'" data-c="'+c+'">'+c+'</button>').join("");
  chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{active=b.dataset.c;drawMenu()});
- const q=search.value.toLowerCase();
- const list=sections.filter(s=>(active==="All"||s.title===active)&&s.items.some(i=>i[0].toLowerCase().includes(q)));
- grid.innerHTML=list.length?list.map(s=>'<article class="card"><h3>'+s.title+'</h3>'+s.items.filter(i=>i[0].toLowerCase().includes(q)).map(i=>{const found=cart.find(x=>x.name===i[0]);const qty=found?found.qty:0;return '<div class="item"><span>'+i[0]+'</span><span class="price">'+money(i[1])+'</span><div class="menu-qty"><button class="menu-change" data-name="'+i[0]+'" data-price="'+i[1]+'" data-d="-1">−</button><b>'+qty+'</b><button class="menu-change" data-name="'+i[0]+'" data-price="'+i[1]+'" data-d="1">+</button></div></div>'}).join("")+'</article>').join(""):'<div class="empty">No menu items found. Try another search.</div>';
+ const q=search.value.trim().toUpperCase();
+ const matches=(item)=>{const name=item[0].toUpperCase();const codes=shortCodes[item[0]]||[];return !q||name.includes(q)||codes.some(code=>code===q||code.startsWith(q));};
+ const list=sections.filter(s=>(active==="All"||s.title===active)&&s.items.some(matches));
+ grid.innerHTML=list.length?list.map(s=>'<article class="card"><h3>'+s.title+'</h3>'+s.items.filter(matches).map(i=>{const found=cart.find(x=>x.name===i[0]);const qty=found?found.qty:0;const codes=(shortCodes[i[0]]||[]).join(" / ");return '<div class="item"><span>'+i[0]+(codes?'<small style="display:block;color:#f4b52c;font-size:10px;font-weight:900;letter-spacing:1px;margin-top:3px">CODE: '+codes+'</small>':'')+'</span><span class="price">'+money(i[1])+'</span><div class="menu-qty"><button class="menu-change" data-name="'+i[0]+'" data-price="'+i[1]+'" data-d="-1">−</button><b>'+qty+'</b><button class="menu-change" data-name="'+i[0]+'" data-price="'+i[1]+'" data-d="1">+</button></div></div>'}).join('')+'</article>').join(''):'<div class="empty">No menu items found. Try another search or short code.</div>';
  grid.querySelectorAll(".menu-change").forEach(b=>b.onclick=()=>{const d=Number(b.dataset.d);if(d>0)add(b.dataset.name,Number(b.dataset.price));else change(b.dataset.name,-1)});
 }
 function add(name,price){
