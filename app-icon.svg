@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="76" fill="#080808"/>
+<rect x="18" y="18" width="476" height="476" rx="58" fill="none" stroke="#d5a84e" stroke-width="12"/>
+<path d="M256 72c-75 0-136 61-136 136v98c0 75 61 136 136 136s136-61 136-136v-98c0-75-61-136-136-136Z" fill="#14110c" stroke="#f4b52c" stroke-width="10"/>
+<path d="M176 217c22-32 45-48 80-48s58 16 80 48" fill="none" stroke="#e34d32" stroke-width="18" stroke-linecap="round"/>
+<text x="256" y="287" text-anchor="middle" font-family="Arial,sans-serif" font-size="57" font-weight="900" fill="#f4b52c">GRILL</text>
+<text x="256" y="344" text-anchor="middle" font-family="Arial,sans-serif" font-size="51" font-weight="900" fill="#fff">ARABIA</text>
+<path d="M173 378h166" stroke="#e34d32" stroke-width="10" stroke-linecap="round"/>
+</svg>
