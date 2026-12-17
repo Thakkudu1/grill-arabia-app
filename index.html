@@ -315,7 +315,8 @@ function showWhatsAppSendOptions(msg,onBothOpened){
  two.href="https://wa.me/917899890719?text="+encodeURIComponent(msg);
  panel.hidden=false;
  let opened=new Set();
- const mark=(key)=>{opened.add(key);const link=key==="one"?one:two;link.textContent=(key==="one"?"✓ OPENED ASHIK":"✓ OPENED JAMAL");if(opened.size===2){onBothOpened();}};
+ let markedAsSent=false;
+ const mark=(key)=>{opened.add(key);const link=key==="one"?one:two;link.textContent=(key==="one"?"✓ OPENED ASHIK":"✓ OPENED JAMAL");if(!markedAsSent){markedAsSent=true;onBothOpened();}};
  one.onclick=()=>mark("one");
  two.onclick=()=>mark("two");
  panel.scrollIntoView({behavior:"smooth",block:"center"});
@@ -328,8 +329,8 @@ document.getElementById("checkout").addEventListener("click",()=>{
   const runningItems=cart.filter(x=>(x.runningQty||0)>0);
   if(!runningItems.length){alert("No new running order items for this table.");return}
   const lines=runningItems.map(x=>"• "+x.name).join("\n");
-  const runningTotal=runningItems.reduce((sum,x)=>sum+x.price*x.runningQty,0);
-  const msg="*GRILL ARABIA*\n*RUNNING ORDER*\n*"+(selectedTable.startsWith("P")?"Parcel: ":"Table: ")+selectedTable+"*\n\n"+lines+"\n\n*TOTAL AMOUNT: "+money(runningTotal)+"*";
+  const cumulativeTotal=cart.reduce((sum,x)=>sum+x.price*x.qty,0);
+  const msg="*GRILL ARABIA*\\n*RUNNING ORDER*\\n*"+(selectedTable.startsWith("P")?"Parcel: ":"Table: ")+selectedTable+"*\\n\\n*NEW ITEMS*\\n"+lines+"\\n\\n*TOTAL AMOUNT (INCLUDING PREVIOUS ORDER): "+money(cumulativeTotal)+"*";
   showWhatsAppSendOptions(msg,()=>{
    runningItems.forEach(x=>{x.runningQty=0});
    tableCarts[selectedTable]=cart;saveOrders();drawCart();
