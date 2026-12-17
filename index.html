@@ -95,7 +95,7 @@
   <button id="order-history-button" type="button" style="display:block;width:100%;max-width:280px;margin:18px auto 0;padding:13px;border:1px solid #f4b52c;border-radius:9px;background:#17130b;color:#f4b52c;font-weight:900;letter-spacing:.5px">📋 ORDER HISTORY</button>
   <section id="order-history-panel" hidden style="max-width:760px;margin:18px auto;padding:18px;background:#090909;border:1px solid #9b7839;border-radius:12px">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;color:#f4b52c;font:700 24px 'Playfair Display',serif">ORDER HISTORY</h2><button id="close-order-history" type="button" class="secondary">CLOSE</button></div>
-   <div id="order-history-summary" style="color:#d8c9a8;font-size:13px;margin:14px 0"></div>
+   <div id="order-history-summary" style="color:#d8c9a8;font-size:13px;margin:14px 0"></div><button id="change-history-password" type="button" style="display:block;width:100%;margin:10px 0 14px;padding:11px;border:1px solid #9b7839;background:#17130b;color:#f4b52c;font-weight:900;border-radius:7px">CHANGE HISTORY PASSWORD</button>
    <div id="order-history-list"></div>
   </section>
  </div>
@@ -156,6 +156,21 @@ async function historyPasswordHash(value,salt){
  const digest=await crypto.subtle.digest("SHA-256",bytes);
  return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
 }
+async function saveHistoryPassword(value){
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const saltText=Array.from(salt).map(b=>b.toString(16).padStart(2,"0")).join("");
+ const hash=await historyPasswordHash(value,saltText);
+ localStorage.setItem("grillArabiaHistoryPassword",JSON.stringify({salt:saltText,hash}));
+}
+async function verifyHistoryPassword(){
+ const stored=localStorage.getItem("grillArabiaHistoryPassword");
+ if(!stored)return true;
+ const pass=prompt("Enter current Order History password:");
+ if(pass===null)return false;
+ let record;try{record=JSON.parse(stored)}catch(e){alert("History password data is invalid.");return false}
+ if(await historyPasswordHash(pass,record.salt)!==record.hash){alert("Incorrect history password.");return false}
+ return true;
+}
 async function openOrderHistory(){
  const stored=localStorage.getItem("grillArabiaHistoryPassword");
  if(!stored){
@@ -164,31 +179,42 @@ async function openOrderHistory(){
   if(first.length<4){alert("Please use at least 4 characters.");return}
   const again=prompt("Enter the same password again:");
   if(first!==again){alert("Passwords do not match.");return}
-  const salt=crypto.getRandomValues(new Uint8Array(16));
-  const saltText=Array.from(salt).map(b=>b.toString(16).padStart(2,"0")).join("");
-  const hash=await historyPasswordHash(first,saltText);
-  localStorage.setItem("grillArabiaHistoryPassword",JSON.stringify({salt:saltText,hash}));
- }else{
-  const pass=prompt("Enter Order History password:");
-  if(pass===null)return;
-  let record;try{record=JSON.parse(stored)}catch(e){alert("History password data is invalid.");return}
-  if(await historyPasswordHash(pass,record.salt)!==record.hash){alert("Incorrect history password.");return}
- }
+  await saveHistoryPassword(first);
+ }else if(!(await verifyHistoryPassword()))return;
  renderOrderHistory();
  document.getElementById("order-history-panel").hidden=false;
  document.getElementById("order-history-panel").scrollIntoView({behavior:"smooth",block:"start"});
 }
+async function changeHistoryPassword(){
+ if(!localStorage.getItem("grillArabiaHistoryPassword")){alert("Open Order History and set its first password.");return}
+ if(!(await verifyHistoryPassword()))return;
+ const next=prompt("Enter new Order History password (minimum 4 characters):");
+ if(next===null)return;
+ if(next.length<4){alert("Please use at least 4 characters.");return}
+ const again=prompt("Confirm new password:");
+ if(next!==again){alert("Passwords do not match. Password was not changed.");return}
+ await saveHistoryPassword(next);
+ alert("Order History password changed successfully.");
+}
 function renderOrderHistory(){
- const history=getOrderHistory();
+ const history=getOrderHistory().slice().sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
  const today=new Date().toLocaleDateString("en-IN");
  const todays=history.filter(x=>x.date===today);
  const todayItems=todays.reduce((n,o)=>n+o.items.reduce((a,i)=>a+i.qty,0),0);
  const todayTotal=todays.reduce((n,o)=>n+o.total,0);
- document.getElementById("order-history-summary").innerHTML="<b>Today:</b> "+todays.length+" cleared order(s) · "+todayItems+" item(s) · "+money(todayTotal)+"<br><b>All days:</b> "+history.length+" saved order(s)";
+ document.getElementById("order-history-summary").innerHTML="<b>Today:</b> "+todays.length+" customer session(s) · "+todayItems+" item(s) · "+money(todayTotal)+"<br><b>All days:</b> "+history.length+" saved customer session(s)";
  const list=document.getElementById("order-history-list");
- if(!history.length){list.innerHTML='<p style="color:#b8b0a2">No cleared orders have been saved yet. Orders are added here when you press CLEAR TABLE / CLEAR PARCEL.</p>';return}
- list.innerHTML=history.map(o=>'<article style="border:1px solid #383128;border-radius:9px;padding:13px;margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#f4b52c;font-weight:900"><span>'+o.location+'</span><span>'+o.date+' · '+new Date(o.createdAt).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})+'</span></div><div style="margin:9px 0;color:#eee">'+o.items.map(i=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px"><span>'+i.name+' × '+i.qty+'</span><b>'+money(i.price*i.qty)+'</b></div>').join("")+'</div><div style="text-align:right;color:#f4b52c;font-weight:900;border-top:1px solid #383128;padding-top:8px">Total: '+money(o.total)+'</div></article>').join("");
+ if(!history.length){list.innerHTML='<p style="color:#b8b0a2">No cleared orders have been saved yet. Each customer session is saved separately when you press CLEAR TABLE / CLEAR PARCEL.</p>';return}
+ const days=new Map();
+ history.forEach(o=>{const key=o.date||new Date(o.createdAt).toLocaleDateString("en-IN");if(!days.has(key))days.set(key,[]);days.get(key).push(o)});
+ list.innerHTML=Array.from(days.entries()).reverse().map(([date,orders])=>{
+  const locations=new Map();
+  orders.forEach(o=>{if(!locations.has(o.location))locations.set(o.location,[]);locations.get(o.location).push(o)});
+  const sessions=Array.from(locations.entries()).map(([location,visits])=>'<section style="border:1px solid #66532d;border-radius:9px;padding:12px;margin-top:12px"><h3 style="margin:0 0 8px;color:#f4b52c;font-size:17px">'+location+(location.startsWith("P")?' · PARCEL':' · TABLE')+'</h3>'+visits.map((o,index)=>'<article style="border-top:1px solid #383128;padding:11px 2px 5px;margin-top:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#e9d5a5;font-weight:900"><span>CUSTOMER SESSION '+(index+1)+'</span><span>'+new Date(o.createdAt).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+'</span></div><div style="margin:9px 0;color:#eee">'+o.items.map(i=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px"><span>'+i.name+' × '+i.qty+'</span><b>'+money(i.price*i.qty)+'</b></div>').join("")+'</div><div style="text-align:right;color:#f4b52c;font-weight:900;border-top:1px solid #383128;padding-top:8px">Session Total: '+money(o.total)+'</div></article>').join("")+'</section>').join("");
+  return '<section style="margin-top:18px;padding:14px;background:#11100e;border:1px solid #9b7839;border-radius:10px"><h2 style="margin:0;color:#f4b52c;font-size:20px">📅 '+date+'</h2>'+sessions+'</section>';
+ }).join("");
 }
+document.getElementById("change-history-password").addEventListener("click",changeHistoryPassword);
 document.getElementById("order-history-button").addEventListener("click",openOrderHistory);
 document.getElementById("close-order-history").addEventListener("click",()=>document.getElementById("order-history-panel").hidden=true);
 function drawMenu(){
