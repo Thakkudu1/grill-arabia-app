@@ -330,7 +330,7 @@ document.getElementById("checkout").addEventListener("click",()=>{
   if(!runningItems.length){alert("No new running order items for this table.");return}
   const lines=runningItems.map(x=>"• "+x.name).join("\n");
   const cumulativeTotal=cart.reduce((sum,x)=>sum+x.price*x.qty,0);
-  const msg="*GRILL ARABIA*\\n*RUNNING ORDER*\\n*"+(selectedTable.startsWith("P")?"Parcel: ":"Table: ")+selectedTable+"*\\n\\n*NEW ITEMS*\\n"+lines+"\\n\\n*TOTAL AMOUNT (INCLUDING PREVIOUS ORDER): "+money(cumulativeTotal)+"*";
+  const msg="*GRILL ARABIA*\n*RUNNING ORDER*\n*"+(selectedTable.startsWith("P")?"Parcel: ":"Table: ")+selectedTable+"*\n\n*NEW ITEMS*\n"+lines+"\n\n*TOTAL AMOUNT (INCLUDING PREVIOUS ORDER): "+money(cumulativeTotal)+"*";
   showWhatsAppSendOptions(msg,()=>{
    runningItems.forEach(x=>{x.runningQty=0});
    tableCarts[selectedTable]=cart;saveOrders();drawCart();
