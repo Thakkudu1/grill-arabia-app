@@ -266,7 +266,8 @@ function drawCart(){
  document.getElementById("cart-total").textContent=money(total);
  document.getElementById("active-table-note").textContent=selectedTable?selectedTable+" selected · "+count+" item(s) in this table's order.": "Select a table to open its menu.";
  updateOrderElapsed();
- document.querySelectorAll("[data-top-table]").forEach(b=>{const id=b.dataset.topTable;const qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);b.classList.toggle("active",id===selectedTable);b.classList.toggle("has-order",qty>0);b.textContent=qty?id+" · "+qty:id});
+ document.querySelectorAll("[data-top-table]").forEach(b=>{const id=b.dataset.topTable;const qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);b.classList.toggle("active",id===selectedTable);b.classList.toggle("has-order",qty>0)});
+ updateOrderElapsed();
  // Avoid rebuilding the complete menu when it is hidden.
  if(!document.getElementById("menu-add-panel").hidden)drawMenu();
  document.querySelectorAll(".qty button").forEach(b=>b.onclick=()=>change(b.dataset.n,Number(b.dataset.d)));
