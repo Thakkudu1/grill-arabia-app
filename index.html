@@ -101,9 +101,13 @@
  </div>
  <div id="table-workspace" hidden>
   <div class="head"><h2 id="selected-table-title">T1 MENU</h2></div>
-  <button class="clear-table" id="clear-table" type="button" style="max-width:760px;display:block;margin:0 auto 18px">CLEAR TABLE</button>
-  <div class="tools"><input class="search" id="search" placeholder="Search food items…" aria-label="Search menu"><div class="chips" id="chips"></div></div>
-  <div class="grid" id="grid"></div>
+  <button class="clear-table" id="clear-table" type="button" style="max-width:760px;display:block;margin:0 auto 12px">CLEAR TABLE</button>
+  <button id="add-items-toggle" type="button" style="display:block;width:min(760px,100%);margin:0 auto 18px;padding:15px;border:1px solid #d5a84e;background:linear-gradient(145deg,#f7d77e,#bd8427);color:#171109;font-size:15px;font-weight:900;letter-spacing:.6px;cursor:pointer">＋ ADD ITEMS</button>
+  <section id="menu-add-panel" hidden style="max-width:760px;margin:0 auto 18px;padding:14px;background:#090909;border:1px solid #9b7839">
+   <button id="done-adding-items" type="button" style="display:block;width:100%;margin:0 0 14px;padding:12px;border:1px solid #9b7839;background:#17130b;color:#f4b52c;font-weight:900;cursor:pointer">DONE ADDING ITEMS ✓</button>
+   <div class="tools"><input class="search" id="search" placeholder="Search food items…" aria-label="Search menu"><div class="chips" id="chips"></div></div>
+   <div class="grid" id="grid"></div>
+  </section>
   <section class="cart-section" id="order"><div class="cart-box">
    <div class="cart-title"><span id="cart-title">T1 ORDER</span><span id="cart-count">0</span></div>
    <div id="cart-lines"></div>
@@ -224,11 +228,24 @@ function selectTable(id){
  selectedTable=id;cart=(tableCarts[id]||[]).map(x=>({...x}));
  active="All";search.value="";
  document.getElementById("table-workspace").hidden=false;
- document.getElementById("selected-table-title").textContent=id+(id.startsWith("P")?" PARCEL MENU & ORDER":" MENU & ORDER");
- document.getElementById("cart-title").textContent=id+(id.startsWith("P")?" PARCEL ORDER":" ORDER");
+ document.getElementById("selected-table-title").textContent=id+(id.startsWith("P")?" PARCEL ORDER":" TABLE ORDER");
+ document.getElementById("cart-title").textContent=id+(id.startsWith("P")?" PARCEL ORDER":" TABLE ORDER");
+ document.getElementById("menu-add-panel").hidden=true;
+ document.getElementById("add-items-toggle").textContent="＋ ADD ITEMS";
  drawCart();
 }
 document.querySelectorAll("[data-top-table]").forEach(b=>b.addEventListener("click",()=>selectTable(b.dataset.topTable)));
+document.getElementById("add-items-toggle").addEventListener("click",()=>{
+ const panel=document.getElementById("menu-add-panel");
+ panel.hidden=!panel.hidden;
+ document.getElementById("add-items-toggle").textContent=panel.hidden?"＋ ADD ITEMS":"− HIDE MENU";
+ if(!panel.hidden){drawMenu();panel.scrollIntoView({behavior:"smooth",block:"start"});search.focus();}
+});
+document.getElementById("done-adding-items").addEventListener("click",()=>{
+ document.getElementById("menu-add-panel").hidden=true;
+ document.getElementById("add-items-toggle").textContent="＋ ADD ITEMS";
+ document.getElementById("cart-lines").scrollIntoView({behavior:"smooth",block:"center"});
+});
 search.addEventListener("input",drawMenu);
 document.getElementById("clear-table").addEventListener("click",()=>{
  if(!selectedTable){alert("Please select a table first.");return}
