@@ -1,1 +1,2 @@
-Telethon>=1.36,<2\nPillow>=10,<12\n
+Telethon>=1.36,<2
+Pillow>=10,<12
