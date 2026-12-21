@@ -45,7 +45,7 @@ jobs:
         working-directory: TeleDrop
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug
 
       - name: Upload TeleDrop APK
         uses: actions/upload-artifact@v4
