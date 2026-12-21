@@ -9,15 +9,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Checkout this repository (workflow host only)
+      - name: Checkout this repository
         uses: actions/checkout@v4
+        with:
+          ref: teledrop-build
+          persist-credentials: true
 
       - name: Checkout TeleDrop source
         uses: actions/checkout@v4
@@ -32,7 +35,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Android 36 SDK
+      - name: Install Android SDK
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then
@@ -41,16 +44,29 @@ jobs:
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
-      - name: Build TeleDrop debug APK
+      - name: Build Android 13 compatible APK
         working-directory: TeleDrop
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" assembleDebug
+          # Keep the app installable on Android 13 devices.
+          sed -i 's/targetSdk = 36/targetSdk = 33/' app/build.gradle.kts
+          ./gradlew --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" clean assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload TeleDrop APK
+      - name: Publish direct APK download on isolated branch
+        run: |
+          mkdir -p downloads
+          cp TeleDrop/app/build/outputs/apk/debug/app-debug.apk downloads/teledrop-android.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/teledrop-android.apk
+          git commit -m "Publish Android 13 compatible TeleDrop APK"
+          git push origin teledrop-build
+
+      - name: Upload APK backup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: teledrop-android-debug-apk
-          path: TeleDrop/app/build/outputs/apk/debug/*.apk
+          name: teledrop-android-apk
+          path: downloads/teledrop-android.apk
           if-no-files-found: error
           retention-days: 7
