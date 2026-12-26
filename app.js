@@ -126,7 +126,6 @@ const RESTAURANT_WHATSAPP = "917736094215"; // Grill Arabia WhatsApp number
     price: 25,
     emoji: "🫓",
     desc: "Soft, flaky porotta."
-  }
   },
   {
     id: 16,
