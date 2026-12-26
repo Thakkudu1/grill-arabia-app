@@ -127,6 +127,23 @@ const RESTAURANT_WHATSAPP = "917736094215"; // Grill Arabia WhatsApp number
     emoji: "🫓",
     desc: "Soft, flaky porotta."
   }
+  },
+  {
+    id: 16,
+    name: "Water",
+    category: "Drinks",
+    price: 95,
+    emoji: "💧",
+    desc: "Water."
+  },
+  {
+    id: 17,
+    name: "Chicken Curry",
+    category: "Curries",
+    price: 230,
+    emoji: "🍛",
+    desc: "Chicken curry."
+  }
   ];
 
 const cart = {};
