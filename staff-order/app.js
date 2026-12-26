@@ -3,7 +3,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
 import { getDatabase, ref, push, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 import { firebaseConfig } from "../firebase-config.js";
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
-const menuItems=[{category:"Grill & Alfaham",items:[["Alfaham Full",700],["Alfaham Half",350],["Alfaham Quarter",200]]},{category:"Breads & Sides",items:[["Porotta",25],["Gobi Manchurian",160]]},{category:"Drinks",items:[["Goli Soda",50]]},{category:"Rice",items:[["Chicken Rice",210]]}];
+const menuItems=[{category:"Grill & Alfaham",items:[["Alfaham Full",700],["Alfaham Half",350],["Alfaham Quarter",200]]},{category:"Breads & Sides",items:[["Porotta",25],["Gobi Manchurian",160]]},{category:"Drinks",items:[["Goli Soda",50],["Water",95]]},{category:"Rice",items:[["Chicken Rice",210]]},{category:"Curries",items:[["Chicken Curry",230]]}];
 let station="",cart={};
 const $=id=>document.getElementById(id), total=()=>Object.entries(cart).reduce((s,[n,q])=>s+q*priceOf(n),0);
 const priceOf=n=>menuItems.flatMap(c=>c.items).find(x=>x[0]===n)?.[1]||0;
