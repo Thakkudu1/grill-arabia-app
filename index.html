@@ -85,6 +85,52 @@
 #top-table-panel .table-choice:active{transform:scale(.97)}
 @media(max-width:520px){#top-table-panel .table-order-tables{gap:9px}#top-table-panel .table-choice{font-size:15px;padding:7px 4px}}
 
+
+/* Premium rounded table/parcel selector redesign and graduated order-age lights */
+#top-table-panel .table-order-tables{gap:13px}
+#top-table-panel .table-choice{
+ min-height:112px!important;aspect-ratio:auto!important;height:112px;padding:10px 6px!important;
+ border-radius:19px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ background:linear-gradient(155deg,#242321 0%,#111 58%,#080808 100%)!important;
+ border:1px solid #665735!important;color:#f4e6c5!important;
+ box-shadow:inset 0 1px 0 #ffffff20,0 8px 22px #000c,0 0 0 1px #ffffff06!important;
+ font-size:15px;font-weight:900;letter-spacing:.6px;transition:all .22s ease;
+}
+#top-table-panel .table-choice::before{
+ width:62px!important;height:62px!important;min-height:0!important;max-height:none!important;flex:none;
+ border-radius:50%;background-color:#17140e;background-size:82% 82%!important;
+ border:1px solid #b28a43;box-shadow:inset 0 0 15px #f4b52c20,0 4px 12px #000b;
+ filter:drop-shadow(0 2px 5px #000)!important;
+}
+#top-table-panel .table-choice[data-top-table^="T"]::before{background-color:#201a0e}
+#top-table-panel .table-choice[data-top-table^="P"]::before{background-color:#20150e}
+#top-table-panel .table-choice.active{
+ background:linear-gradient(150deg,#3a2d15,#17120a)!important;border:1px solid #f4c45c!important;
+ color:#ffe6a4!important;transform:translateY(-2px);
+ box-shadow:0 0 0 2px #f4b52c25,0 9px 24px #000c,0 0 18px #f4b52c25!important;
+}
+#top-table-panel .table-choice.has-order:not(.active){background:linear-gradient(150deg,#292317,#100e0b)!important}
+#top-table-panel .table-choice .table-age{font-size:9px;letter-spacing:.45px;text-align:center;line-height:1.25}
+#top-table-panel .table-choice.order-fresh{border-color:#26c985!important;box-shadow:0 0 10px #19c77b35,inset 0 1px 0 #ffffff20!important}
+#top-table-panel .table-choice.order-fresh::before{border-color:#27d58e;box-shadow:0 0 13px #20d58a55,inset 0 0 15px #20d58a20}
+#top-table-panel .table-choice.order-fresh .table-age{color:#58e6a8!important}
+#top-table-panel .table-choice.order-warning{border:2px solid #f5c342!important;background:linear-gradient(150deg,#382b10,#151006)!important;color:#ffe5a0!important;box-shadow:0 0 12px #ffc52c65,inset 0 1px 0 #ffffff20!important;animation:orderWarningPulse 1.5s infinite alternate}
+#top-table-panel .table-choice.order-warning::before{border-color:#ffc43b;box-shadow:0 0 16px #ffc43b80,inset 0 0 15px #ffc43b25}
+#top-table-panel .table-choice.order-warning .table-age{color:#ffd15c!important}
+#top-table-panel .table-choice.order-danger{border:2px solid #ff3030!important;background:linear-gradient(150deg,#641414,#180707)!important;color:#fff!important;box-shadow:0 0 10px #ff2020,0 0 24px #ff202088!important;animation:orderDangerPulse .75s infinite alternate}
+#top-table-panel .table-choice.order-danger::before{border-color:#ff3939;box-shadow:0 0 18px #ff2020,inset 0 0 18px #ff202055}
+#top-table-panel .table-choice.order-danger .table-age{color:#fff!important}
+.order-elapsed.order-fresh{border-color:#20c985;background:#09271b;color:#65edb2;box-shadow:0 0 10px #20c98555}
+.order-elapsed.order-warning{border-color:#f5c342;background:#30240d;color:#ffdc72;box-shadow:0 0 12px #ffc52c66;animation:orderWarningPulse 1.5s infinite alternate}
+.order-elapsed.order-danger{border-color:#ff3030;background:#5b1010;color:#fff;box-shadow:0 0 12px #ff2020;animation:orderDangerPulse .75s infinite alternate}
+@keyframes orderWarningPulse{from{filter:brightness(.85);box-shadow:0 0 5px #ffc52c55}to{filter:brightness(1.2);box-shadow:0 0 17px #ffc52caa}}
+@media(max-width:520px){
+ #top-table-panel .table-order-tables{gap:9px}
+ #top-table-panel .table-choice{height:104px;min-height:104px!important;padding:8px 3px!important;font-size:14px}
+ #top-table-panel .table-choice::before{width:54px!important;height:54px!important}
+ #top-table-panel .table-choice .table-age{font-size:8px}
+}
+
 </style></head><body>
 <div id="site-lock" style="position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;padding:24px">
  <form id="site-lock-form" style="width:min(360px,100%);background:#090909;border:1px solid #9b7839;border-radius:18px;padding:28px;text-align:center;box-shadow:0 16px 50px #000">
@@ -158,14 +204,24 @@ function updateOrderElapsed(){
  const el=document.getElementById("order-elapsed");
  const selectedStart=selectedTable?Number(orderStartedAt[selectedTable]||0):0;
  const selectedMins=selectedStart?Math.floor((Date.now()-selectedStart)/60000):0;
- if(el){const age=selectedTable?elapsedLabel(selectedTable):"";el.hidden=!age;el.classList.toggle("order-danger",selectedMins>=20);el.textContent=age?"ORDER AGE · "+age+(selectedMins>=20?" · DELAYED / URGENT":""):""}
+ const selectedQty=selectedTable?(tableCarts[selectedTable]||[]).reduce((n,x)=>n+x.qty,0):0;
+ if(el){
+  const age=selectedTable?elapsedLabel(selectedTable):"";
+  el.hidden=!age;
+  el.classList.toggle("order-fresh",selectedQty>0&&selectedMins<10);
+  el.classList.toggle("order-warning",selectedQty>0&&selectedMins>=10&&selectedMins<20);
+  el.classList.toggle("order-danger",selectedQty>0&&selectedMins>=20);
+  el.textContent=age?"ORDER AGE · "+age+(selectedMins>=20?" · OVER TIME":selectedMins>=10?" · WAITING":" · ON TIME"):"";
+ }
  document.querySelectorAll("[data-top-table]").forEach(b=>{
   const id=b.dataset.topTable, start=Number(orderStartedAt[id]||0);
   const mins=start?Math.floor((Date.now()-start)/60000):0;
   const ageText=elapsedLabel(id), qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);
-  b.classList.toggle("order-danger",qty>0&&mins>=20);
+  b.classList.toggle("order-fresh",qty>0&&mins<10);
   b.classList.toggle("order-warning",qty>0&&mins>=10&&mins<20);
-  b.innerHTML=(qty?id+" · "+qty:id)+(ageText?'<span class="table-age">'+ageText+(mins>=20?' · URGENT':'')+'</span>':"");
+  b.classList.toggle("order-danger",qty>0&&mins>=20);
+  const status=mins>=20?"OVER TIME":mins>=10?"WAITING":"ON TIME";
+  b.innerHTML=(qty?id+" · "+qty:id)+(qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
  });
 }
 setInterval(updateOrderElapsed,30000);
