@@ -200,6 +200,31 @@ let active="All",cart=[],selectedTable="";
 const orderStartedAt=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaOrderStartedAt")||"{}")}catch(e){return {}}})();
 function saveOrderTimes(){localStorage.setItem("grillArabiaOrderStartedAt",JSON.stringify(orderStartedAt))}
 function elapsedLabel(id){const start=Number(orderStartedAt[id]||0);if(!start)return "";const mins=Math.max(0,Math.floor((Date.now()-start)/60000));return mins<1?"JUST NOW":mins+" MIN";}
+let alarmAudioContext=null,alarmAudioReady=false,lastAlarmAt=0;
+function unlockOrderAlarm(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  if(!alarmAudioContext)alarmAudioContext=new AudioCtx();
+  if(alarmAudioContext.state==="suspended")alarmAudioContext.resume();
+  alarmAudioReady=true;
+ }catch(e){}
+}
+function playOrderAlarm(){
+ if(!alarmAudioReady||!alarmAudioContext||alarmAudioContext.state!=="running")return;
+ const now=alarmAudioContext.currentTime;
+ [0,0.28,0.56].forEach((offset,index)=>{
+  const osc=alarmAudioContext.createOscillator(),gain=alarmAudioContext.createGain();
+  osc.type="sine";osc.frequency.value=index===1?880:660;
+  gain.gain.setValueAtTime(0.0001,now+offset);
+  gain.gain.exponentialRampToValueAtTime(0.16,now+offset+0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.2);
+  osc.connect(gain);gain.connect(alarmAudioContext.destination);
+  osc.start(now+offset);osc.stop(now+offset+0.22);
+ });
+}
+document.addEventListener("pointerdown",unlockOrderAlarm,{once:true,capture:true});
+document.addEventListener("keydown",unlockOrderAlarm,{once:true,capture:true});
 function updateOrderElapsed(){
  const el=document.getElementById("order-elapsed");
  const selectedStart=selectedTable?Number(orderStartedAt[selectedTable]||0):0;
@@ -213,6 +238,7 @@ function updateOrderElapsed(){
   el.classList.toggle("order-danger",selectedQty>0&&selectedMins>=20);
   el.textContent=age?"ORDER AGE · "+age+(selectedMins>=20?" · OVER TIME":selectedMins>=10?" · WAITING":" · ON TIME"):"";
  }
+ let overdueExists=false;
  document.querySelectorAll("[data-top-table]").forEach(b=>{
   const id=b.dataset.topTable, start=Number(orderStartedAt[id]||0);
   const mins=start?Math.floor((Date.now()-start)/60000):0;
@@ -220,9 +246,11 @@ function updateOrderElapsed(){
   b.classList.toggle("order-fresh",qty>0&&mins<10);
   b.classList.toggle("order-warning",qty>0&&mins>=10&&mins<20);
   b.classList.toggle("order-danger",qty>0&&mins>=20);
+  if(qty>0&&mins>=20)overdueExists=true;
   const status=mins>=20?"OVER TIME":mins>=10?"WAITING":"ON TIME";
   b.innerHTML=(qty?id+" · "+qty:id)+(qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
  });
+ if(overdueExists&&Date.now()-lastAlarmAt>=30000){playOrderAlarm();lastAlarmAt=Date.now()}
 }
 setInterval(updateOrderElapsed,30000);
 const tableCarts=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaTableOrders")||"{}")}catch(e){return {}}})();
@@ -489,6 +517,7 @@ if(sessionStorage.getItem("grillArabiaUnlocked")==="yes")siteLock.style.display=
 document.getElementById("site-lock-form").addEventListener("submit",function(e){
  e.preventDefault();
  if(document.getElementById("site-password").value==="258"){
+  unlockOrderAlarm();
   sessionStorage.setItem("grillArabiaUnlocked","yes");
   siteLock.style.display="none";
  }else{
