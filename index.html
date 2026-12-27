@@ -162,8 +162,9 @@ const parcelOptions=document.getElementById("top-parcel-options");
 function renderParcelOptions(){
  const storedMax=Object.keys(tableCarts).reduce((m,id)=>/^P\d+$/.test(id)?Math.max(m,Number(id.slice(1))):m,0);
  const historyMax=getOrderHistory().reduce((m,o)=>/^P\d+$/.test(o.location||"")?Math.max(m,Number(o.location.slice(1))):m,0);
- const visibleMax=Math.max(27,storedMax,historyMax,Number(localStorage.getItem("grillArabiaParcelCount")||0))+1;
- localStorage.setItem("grillArabiaParcelCount",String(visibleMax));
+ const baseMax=Math.max(27,storedMax,historyMax,Number(localStorage.getItem("grillArabiaParcelCount")||27));
+ const visibleMax=baseMax+1;
+ localStorage.setItem("grillArabiaParcelCount",String(baseMax));
  for(let i=1;i<=visibleMax;i++){const id="P"+i;if(!Array.isArray(tableCarts[id]))tableCarts[id]=[]}
  parcelOptions.innerHTML=Array.from({length:visibleMax},(_,i)=>'<button type="button" class="table-choice" data-top-table="P'+(i+1)+'">P'+(i+1)+'</button>').join("");
 }
