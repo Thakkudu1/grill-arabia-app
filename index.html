@@ -131,6 +131,16 @@
  #top-table-panel .table-choice .table-age{font-size:8px}
 }
 
+/* Clear alarm control and refined premium ordering theme */
+#top-table-panel{background:radial-gradient(ellipse at top,#262016 0%,#11100e 58%,#090909 100%)!important;border:1px solid #80642f!important;border-radius:22px!important;box-shadow:0 14px 35px #000b,inset 0 1px 0 #ffffff18!important}
+#top-table-panel .table-order-label{color:#ffd36b;font-size:12px;letter-spacing:1.8px}
+.alarm-control{margin:16px 0 20px;padding:14px;border:1px solid #71592d;border-radius:15px;background:linear-gradient(145deg,#211b10,#0d0c0a);text-align:center}
+#enable-order-alarm{width:100%;min-height:52px;border:1px solid #f6c85e;border-radius:12px;background:linear-gradient(135deg,#ffe08a,#d99a2b);color:#171109;font-size:14px;font-weight:1000;letter-spacing:.4px;box-shadow:0 5px 16px #d49a3533;cursor:pointer}
+#enable-order-alarm.alarm-enabled{background:linear-gradient(135deg,#8be6b8,#24a86c);border-color:#8be6b8;color:#062315}
+#alarm-status{margin-top:9px;color:#c9b98f;font-size:11px;line-height:1.5}
+#top-table-panel .table-choice{border-radius:17px!important}
+#top-table-panel .table-choice.order-danger{outline:2px solid #ff4545;outline-offset:2px}
+@media(max-width:520px){.alarm-control{padding:11px}#enable-order-alarm{font-size:12px}}
 </style></head><body>
 <div id="site-lock" style="position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;padding:24px">
  <form id="site-lock-form" style="width:min(360px,100%);background:#090909;border:1px solid #9b7839;border-radius:18px;padding:28px;text-align:center;box-shadow:0 16px 50px #000">
@@ -149,6 +159,7 @@
    <button type="button" class="table-choice" data-top-table="T1">T1</button><button type="button" class="table-choice" data-top-table="T2">T2</button><button type="button" class="table-choice" data-top-table="T3">T3</button><button type="button" class="table-choice" data-top-table="T4">T4</button><button type="button" class="table-choice" data-top-table="T5">T5</button><button type="button" class="table-choice" data-top-table="T6">T6</button><button type="button" class="table-choice" data-top-table="T7">T7</button>
   </div>
   <div class="table-order-label" style="margin-top:18px">SELECT PARCEL</div>
+  <div class="alarm-control"><button type="button" id="enable-order-alarm">🔔 ENABLE & TEST ALARM SOUND</button><div id="alarm-status">Tap once to allow sound and test the alert.</div></div>
   <div class="table-order-tables" id="top-parcel-options">
    <button type="button" class="table-choice" data-top-table="P1">P1</button><button type="button" class="table-choice" data-top-table="P2">P2</button><button type="button" class="table-choice" data-top-table="P3">P3</button><button type="button" class="table-choice" data-top-table="P4">P4</button><button type="button" class="table-choice" data-top-table="P5">P5</button><button type="button" class="table-choice" data-top-table="P6">P6</button><button type="button" class="table-choice" data-top-table="P7">P7</button><button type="button" class="table-choice" data-top-table="P8">P8</button><button type="button" class="table-choice" data-top-table="P9">P9</button><button type="button" class="table-choice" data-top-table="P10">P10</button><button type="button" class="table-choice" data-top-table="P11">P11</button><button type="button" class="table-choice" data-top-table="P12">P12</button><button type="button" class="table-choice" data-top-table="P13">P13</button><button type="button" class="table-choice" data-top-table="P14">P14</button><button type="button" class="table-choice" data-top-table="P15">P15</button><button type="button" class="table-choice" data-top-table="P16">P16</button><button type="button" class="table-choice" data-top-table="P17">P17</button><button type="button" class="table-choice" data-top-table="P18">P18</button><button type="button" class="table-choice" data-top-table="P19">P19</button><button type="button" class="table-choice" data-top-table="P20">P20</button><button type="button" class="table-choice" data-top-table="P21">P21</button><button type="button" class="table-choice" data-top-table="P22">P22</button>
   </div>
@@ -201,30 +212,45 @@ const orderStartedAt=(()=>{try{return JSON.parse(localStorage.getItem("grillArab
 function saveOrderTimes(){localStorage.setItem("grillArabiaOrderStartedAt",JSON.stringify(orderStartedAt))}
 function elapsedLabel(id){const start=Number(orderStartedAt[id]||0);if(!start)return "";const mins=Math.max(0,Math.floor((Date.now()-start)/60000));return mins<1?"JUST NOW":mins+" MIN";}
 let alarmAudioContext=null,alarmAudioReady=false,lastAlarmAt=0;
-function unlockOrderAlarm(){
+async function unlockOrderAlarm(){
  try{
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtx)return;
+  if(!AudioCtx)return false;
   if(!alarmAudioContext)alarmAudioContext=new AudioCtx();
-  if(alarmAudioContext.state==="suspended")alarmAudioContext.resume();
-  alarmAudioReady=true;
- }catch(e){}
+  if(alarmAudioContext.state!=="running")await alarmAudioContext.resume();
+  alarmAudioReady=alarmAudioContext.state==="running";
+  return alarmAudioReady;
+ }catch(e){alarmAudioReady=false;return false}
 }
 function playOrderAlarm(){
- if(!alarmAudioReady||!alarmAudioContext||alarmAudioContext.state!=="running")return;
- const now=alarmAudioContext.currentTime;
- [0,0.28,0.56].forEach((offset,index)=>{
-  const osc=alarmAudioContext.createOscillator(),gain=alarmAudioContext.createGain();
-  osc.type="sine";osc.frequency.value=index===1?880:660;
-  gain.gain.setValueAtTime(0.0001,now+offset);
-  gain.gain.exponentialRampToValueAtTime(0.16,now+offset+0.025);
-  gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.2);
-  osc.connect(gain);gain.connect(alarmAudioContext.destination);
-  osc.start(now+offset);osc.stop(now+offset+0.22);
- });
+ if(!alarmAudioReady||!alarmAudioContext||alarmAudioContext.state!=="running")return false;
+ try{
+  const now=alarmAudioContext.currentTime;
+  [0,0.32,0.64,0.96].forEach((offset,index)=>{
+   const osc=alarmAudioContext.createOscillator(),gain=alarmAudioContext.createGain();
+   osc.type="square";osc.frequency.value=index%2===0?880:660;
+   gain.gain.setValueAtTime(0.0001,now+offset);
+   gain.gain.exponentialRampToValueAtTime(0.12,now+offset+0.025);
+   gain.gain.exponentialRampToValueAtTime(0.0001,now+offset+0.22);
+   osc.connect(gain);gain.connect(alarmAudioContext.destination);
+   osc.start(now+offset);osc.stop(now+offset+0.24);
+  });
+  if(navigator.vibrate)navigator.vibrate([180,100,180,100,300]);
+  return true;
+ }catch(e){return false}
 }
-document.addEventListener("pointerdown",unlockOrderAlarm,{once:true,capture:true});
-document.addEventListener("keydown",unlockOrderAlarm,{once:true,capture:true});
+const alarmButton=document.getElementById("enable-order-alarm");
+if(alarmButton)alarmButton.addEventListener("click",async()=>{
+ const ok=await unlockOrderAlarm();
+ const status=document.getElementById("alarm-status");
+ if(ok&&playOrderAlarm()){
+  alarmButton.textContent="✓ SOUND ON · TEST AGAIN";
+  alarmButton.classList.add("alarm-enabled");
+  if(status)status.textContent="Sound enabled. Keep this ordering page open for alerts.";
+ }else{
+  if(status)status.textContent="Sound could not start. Turn up media volume and tap this button again.";
+ }
+});
 function updateOrderElapsed(){
  const el=document.getElementById("order-elapsed");
  const selectedStart=selectedTable?Number(orderStartedAt[selectedTable]||0):0;
@@ -250,9 +276,9 @@ function updateOrderElapsed(){
   const status=mins>=20?"OVER TIME":mins>=10?"WAITING":"ON TIME";
   b.innerHTML=(qty?id+" · "+qty:id)+(qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
  });
- if(overdueExists&&Date.now()-lastAlarmAt>=30000){playOrderAlarm();lastAlarmAt=Date.now()}
+ if(overdueExists&&Date.now()-lastAlarmAt>=30000){if(playOrderAlarm())lastAlarmAt=Date.now()}
 }
-setInterval(updateOrderElapsed,30000);
+setInterval(updateOrderElapsed,5000);
 const tableCarts=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaTableOrders")||"{}")}catch(e){return {}}})();
 const submittedTables=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaSubmittedTables")||"{}")}catch(e){return {}}})();
 for(let i=1;i<=7;i++){const id="T"+i;if(!Array.isArray(tableCarts[id]))tableCarts[id]=[]}
