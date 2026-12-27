@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>Salary Advance Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--line:#303030;--gold:#ffd43b;--red:#ff4d4d;--muted:#aaa;--green:#7ee0a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#242015 0,#090909 48%);color:#f7f7f7;font-family:system-ui,-apple-system,"Noto Sans Malayalam",sans-serif;min-height:100vh}
+header{padding:25px 16px 18px;text-align:center;border-bottom:1px solid #28251b}header .tag{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:800}h1{font-size:25px;margin:8px 0 4px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:16px;display:grid;gap:15px}.panel{background:linear-gradient(145deg,#191919,#111);border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 12px 30px #0005}h2{font-size:16px;margin:0 0 14px;color:var(--gold)}
+label{display:block;font-size:12px;color:#c7c7c7;margin:0 0 6px}input,select,textarea{width:100%;background:#090909;color:#fff;border:1px solid #3a3a3a;border-radius:10px;padding:12px;font:inherit;min-width:0}input:focus,select:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:11px}.btn{border:0;border-radius:10px;padding:12px 14px;font-weight:800;cursor:pointer;font-size:14px}.primary{background:var(--gold);color:#111;width:100%}.sub{background:#282828;color:#eee;border:1px solid #444}.danger{background:#3b1717;color:#ffb2b2;border:1px solid #743232}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:#0b0b0b;border:1px solid #333;border-radius:12px;padding:11px 8px;min-width:0}.stat small{display:block;color:var(--muted);font-size:10px}.stat strong{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}.gold{color:var(--gold)}.green{color:var(--green)}
+.person{border:1px solid #333;border-radius:13px;padding:13px;margin-top:10px;background:#101010}.person.active{border-color:#b89a2b;box-shadow:inset 0 0 0 1px #b89a2b33}.personTop{display:flex;justify-content:space-between;align-items:center;gap:8px}.personTop strong{font-size:15px}.personTop small{color:var(--muted)}.mini{padding:7px 10px;font-size:11px}.progress{height:6px;background:#333;border-radius:10px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--gold)}.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}.history{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}.history th,.history td{padding:9px 5px;border-bottom:1px solid #333;text-align:left}.history th{color:var(--muted);font-weight:600}.history td:last-child,.history th:last-child{text-align:right}.muted{color:var(--muted)}.hidden{display:none!important}.note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
+@media(max-width:420px){.summary{grid-template-columns:1fr 1fr}.summary .stat:last-child{grid-column:span 2}.row{grid-template-columns:1fr 1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="tag">PERSONAL FINANCE</div><h1>Salary Advance Tracker</h1><p>സാലറി അഡ്വാൻസ് & ദിവസേന തിരിച്ചടവ് കണക്ക്</p></header>
+<main>
+<section class="panel">
+<h2>＋ പുതിയ വ്യക്തിയെ ചേർക്കുക</h2>
+<form id="personForm">
+<div class="field"><label for="personName">വ്യക്തിയുടെ പേര്</label><input id="personName" required maxlength="70" placeholder="പേര് നൽകുക"></div>
+<div class="field"><label for="advance">നൽകിയ അഡ്വാൻസ് തുക (₹)</label><input id="advance" type="number" min="1" step="0.01" required placeholder="ഉദാ: 20000"></div>
+<button class="btn primary" type="submit">പേര് & അഡ്വാൻസ് ചേർക്കുക</button>
+</form>
+</section>
+<section class="panel">
+<h2>👥 വ്യക്തികളുടെ ലിസ്റ്റ്</h2>
+<div id="peopleList"><div class="empty">ഇതുവരെ ആരെയും ചേർത്തിട്ടില്ല.</div></div>
+</section>
+<section class="panel hidden" id="accountPanel">
+<h2 id="accountTitle">വ്യക്തിയുടെ അക്കൗണ്ട്</h2>
+<div class="summary">
+<div class="stat"><small>ആകെ അഡ്വാൻസ്</small><strong id="totalAdvance" class="gold">₹0</strong></div>
+<div class="stat"><small>തിരിച്ചടച്ചത്</small><strong id="totalPaid" class="green">₹0</strong></div>
+<div class="stat"><small>ബാക്കി തുക</small><strong id="balance" class="gold">₹0</strong></div>
+</div>
+<div class="progress"><span id="progressBar" style="width:0%"></span></div>
+<h2 style="margin-top:18px">＋ ദിവസേന തിരിച്ചടവ് ചേർക്കുക</h2>
+<form id="paymentForm">
+<div class="row">
+<div class="field"><label for="payDate">തീയതി</label><input id="payDate" type="date" required></div>
+<div class="field"><label for="payAmount">തിരിച്ചടച്ച തുക (₹)</label><input id="payAmount" type="number" min="0.01" step="0.01" required placeholder="ഉദാ: 800"></div>
+</div>
+<div class="field"><label for="payNote">കുറിപ്പ് (വേണമെങ്കിൽ)</label><input id="payNote" maxlength="100" placeholder="ഉദാ: ദിവസത്തെ സാലറിയിൽ നിന്ന്"></div>
+<button class="btn primary" type="submit">തുക ചേർക്കുക — ബാലൻസ് കുറയ്ക്കുക</button>
+</form>
+<h2 style="margin-top:20px">📅 തിരിച്ചടവ് ഹിസ്റ്ററി</h2>
+<div id="historyWrap"><div class="empty">തിരിച്ചടവ് രേഖകളില്ല.</div></div>
+<div class="actions" style="margin-top:14px"><button class="btn sub" id="editAdvance">അഡ്വാൻസ് തിരുത്തുക</button><button class="btn danger" id="deletePerson">വ്യക്തിയെ നീക്കുക</button></div>
+</section>
+<section class="panel">
+<h2>💾 ഡാറ്റ ബാക്കപ്പ്</h2>
+<div class="actions"><button class="btn sub" id="exportBtn">ബാക്കപ്പ് ഡൗൺലോഡ്</button><button class="btn sub" id="importBtn">ബാക്കപ്പ് തിരികെ ചേർക്കുക</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"></div>
+<p class="note">വിവരങ്ങൾ ഈ മൊബൈലിലെ ഈ ബ്രൗസറിൽ സ്വയം സേവ് ചെയ്യും. ബ്രൗസർ ഡാറ്റ ക്ലിയർ ചെയ്യുന്നതിന് മുമ്പ് ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക. മറ്റൊരു ഫോണിൽ സ്വയം സിങ്ക് ആവില്ല.</p>
+</section>
+</main>
+<script>
+(function(){
+const KEY='salaryAdvanceTracker_v1';
+let data=[];let selected=null;
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[];}catch(e){data=[];}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+function person(){return data.find(p=>p.id===selected);}
+function sums(p){const paid=p.payments.reduce((s,x)=>s+Number(x.amount),0);return{paid,balance:Number(p.advance)-paid};}
+function renderList(){
+if(!data.length){$('peopleList').innerHTML='<div class="empty">ഇതുവരെ ആരെയും ചേർത്തിട്ടില്ല.</div>';return;}
+$('peopleList').innerHTML=data.map(p=>{const s=sums(p);const pct=Math.max(0,Math.min(100,s.paid/Math.max(1,Number(p.advance))*100));return '<div class="person '+(p.id===selected?'active':'')+'"><div class="personTop"><div><strong>'+esc(p.name)+'</strong><br><small>അഡ്വാൻസ്: '+money(p.advance)+'</small></div><button class="btn sub mini" data-open="'+p.id+'">കണക്ക് തുറക്കുക</button></div><div class="progress"><span style="width:'+pct+'%"></span></div><div class="personTop"><small>തിരിച്ചടച്ചത് '+money(s.paid)+'</small><strong class="gold">ബാക്കി '+money(s.balance)+'</strong></div></div>';}).join('');
+}
+function renderAccount(){
+const p=person();$('accountPanel').classList.toggle('hidden',!p);if(!p)return;
+const s=sums(p);$('accountTitle').textContent=p.name+' — അക്കൗണ്ട്';$('totalAdvance').textContent=money(p.advance);$('totalPaid').textContent=money(s.paid);$('balance').textContent=money(s.balance);$('progressBar').style.width=Math.max(0,Math.min(100,s.paid/Math.max(1,Number(p.advance))*100))+'%';
+const rows=[...p.payments].sort((a,b)=>b.date.localeCompare(a.date));
+$('historyWrap').innerHTML=rows.length?'<table class="history"><thead><tr><th>തീയതി</th><th>കുറിപ്പ്</th><th>തുക</th><th></th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.note||'—')+'</td><td class="green">'+money(x.amount)+'</td><td><button class="btn danger mini" data-remove="'+x.id+'" aria-label="Delete payment">✕</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">തിരിച്ചടവ് രേഖകളില്ല.</div>';
+$('peopleList').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.open;render();}));
+$('historyWrap').querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{if(!confirm('ഈ തിരിച്ചടവ് രേഖ നീക്കട്ടേ?'))return;p.payments=p.payments.filter(x=>x.id!==b.dataset.remove);save();render();}));
+}
+function render(){renderList();renderAccount();$('peopleList').querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.open;render();}));}
+$('personForm').addEventListener('submit',e=>{e.preventDefault();const name=$('personName').value.trim(),advance=Number($('advance').value);if(!name||advance<=0)return;const p={id:String(Date.now())+Math.random().toString(16).slice(2),name,advance,payments:[]};data.push(p);selected=p.id;save();e.target.reset();render();});
+$('paymentForm').addEventListener('submit',e=>{e.preventDefault();const p=person();if(!p)return;const amount=Number($('payAmount').value),date=$('payDate').value;if(!date||amount<=0)return;const s=sums(p);if(amount>s.balance&&!confirm('ഈ തുക നിലവിലെ ബാക്കിയേക്കാൾ കൂടുതലാണ്. എന്നിട്ടും ചേർക്കണോ?'))return;p.payments.push({id:String(Date.now())+Math.random().toString(16).slice(2),date,amount,note:$('payNote').value.trim()});save();$('payAmount').value='';$('payNote').value='';render();});
+$('editAdvance').addEventListener('click',()=>{const p=person();if(!p)return;const v=prompt('പുതിയ ആകെ അഡ്വാൻസ് തുക (₹)',p.advance);if(v===null)return;const n=Number(v);if(n<=0||!Number.isFinite(n)){alert('ശരിയായ തുക നൽകുക.');return;}p.advance=n;save();render();});
+$('deletePerson').addEventListener('click',()=>{const p=person();if(!p||!confirm(p.name+' എന്ന വ്യക്തിയുടെയും എല്ലാ തിരിച്ചടവ് രേഖകളുടെയും കണക്ക് നീക്കട്ടേ?'))return;data=data.filter(x=>x.id!==selected);selected=null;save();render();});
+$('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='salary-advance-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=JSON.parse(await f.text());if(!Array.isArray(incoming)||!incoming.every(p=>p&&p.name&&Number(p.advance)>=0&&Array.isArray(p.payments)))throw Error();if(!confirm('ഇപ്പോഴുള്ള കണക്കുകൾക്ക് പകരം ബാക്കപ്പ് ഫയലിലെ കണക്കുകൾ ചേർക്കട്ടേ?'))return;data=incoming;selected=null;save();render();alert('ബാക്കപ്പ് വിജയകരമായി ചേർത്തു.');}catch(err){alert('ഈ ബാക്കപ്പ് ഫയൽ വായിക്കാൻ കഴിഞ്ഞില്ല.');}e.target.value='';});
+$('payDate').value=new Date().toISOString().slice(0,10);
+load();render();
+})();
+</script>
+</body></html>
