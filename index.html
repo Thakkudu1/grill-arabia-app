@@ -157,7 +157,17 @@ function updateOrderElapsed(){const el=document.getElementById("order-elapsed");
 setInterval(updateOrderElapsed,30000);
 const tableCarts=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaTableOrders")||"{}")}catch(e){return {}}})();
 const submittedTables=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaSubmittedTables")||"{}")}catch(e){return {}}})();
-for(let i=1;i<=7;i++){const id="T"+i;if(!Array.isArray(tableCarts[id]))tableCarts[id]=[]}for(let i=1;i<=22;i++){const id="P"+i;if(!Array.isArray(tableCarts[id]))tableCarts[id]=[]}
+for(let i=1;i<=7;i++){const id="T"+i;if(!Array.isArray(tableCarts[id]))tableCarts[id]=[]}
+const parcelOptions=document.getElementById("top-parcel-options");
+function renderParcelOptions(){
+ const storedMax=Object.keys(tableCarts).reduce((m,id)=>/^P\d+$/.test(id)?Math.max(m,Number(id.slice(1))):m,0);
+ const historyMax=getOrderHistory().reduce((m,o)=>/^P\d+$/.test(o.location||"")?Math.max(m,Number(o.location.slice(1))):m,0);
+ const visibleMax=Math.max(27,storedMax,historyMax,Number(localStorage.getItem("grillArabiaParcelCount")||0))+1;
+ localStorage.setItem("grillArabiaParcelCount",String(visibleMax));
+ for(let i=1;i<=visibleMax;i++){const id="P"+i;if(!Array.isArray(tableCarts[id]))tableCarts[id]=[]}
+ parcelOptions.innerHTML=Array.from({length:visibleMax},(_,i)=>'<button type="button" class="table-choice" data-top-table="P'+(i+1)+'">P'+(i+1)+'</button>').join("");
+}
+renderParcelOptions();
 const grid=document.getElementById("grid"),chips=document.getElementById("chips"),search=document.getElementById("search");
 const shortCodes={
  "Alfaham Mandi - Full":["AMF"],
@@ -300,15 +310,19 @@ function drawMenu(){
 }
 function add(name,price){
  if(!selectedTable)return;
- if(!orderStartedAt[selectedTable]){orderStartedAt[selectedTable]=Date.now();saveOrderTimes()}
+ const addedAt=Date.now();
+ if(!orderStartedAt[selectedTable]){orderStartedAt[selectedTable]=addedAt;saveOrderTimes()}
  const found=cart.find(x=>x.name===name);
- if(found){found.qty++;if(submittedTables[selectedTable])found.runningQty=(found.runningQty||0)+1}
- else cart.push({name,price,qty:1,runningQty:submittedTables[selectedTable]?1:0});
- tableCarts[selectedTable]=cart;saveOrders();drawCart()
+ if(found){found.qty++;if(!Array.isArray(found.addedTimes))found.addedTimes=[];found.addedTimes.push(addedAt);if(submittedTables[selectedTable])found.runningQty=(found.runningQty||0)+1}
+ else cart.push({name,price,qty:1,runningQty:submittedTables[selectedTable]?1:0,addedTimes:[addedAt]});
+ tableCarts[selectedTable]=cart;saveOrders();drawCart();
+ if(selectedTable.startsWith("P")){renderParcelOptions();updateOrderElapsed()}
 }
 function change(name,delta){
  const x=cart.find(i=>i.name===name);if(!x)return;
  if(delta<0&&x.runningQty>0)x.runningQty--;
+ if(delta<0&&Array.isArray(x.addedTimes))x.addedTimes.pop();
+ if(delta>0){if(!Array.isArray(x.addedTimes))x.addedTimes=[];x.addedTimes.push(Date.now())}
  x.qty+=delta;
  if(x.qty<=0)cart=cart.filter(i=>i!==x);
  tableCarts[selectedTable]=cart;saveOrders();drawCart()
@@ -316,7 +330,7 @@ function change(name,delta){
 function drawCart(){
  const count=cart.reduce((n,x)=>n+x.qty,0),total=cart.reduce((n,x)=>n+x.price*x.qty,0);
  document.getElementById("cart-count").textContent=count;
- document.getElementById("cart-lines").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><span>'+x.name+'<small>'+money(x.price)+' each</small>'+(x.runningQty>0?'<small class="running-tag">RUNNING ORDER · +'+x.runningQty+'</small>':'')+'</span><div class="qty"><button data-n="'+x.name+'" data-d="-1">−</button><b>'+x.qty+'</b><button data-n="'+x.name+'" data-d="1">+</button></div><strong>'+money(x.price*x.qty)+'</strong></div>').join(""):'<p class="cart-empty">No items ordered for this table yet.</p>';
+ document.getElementById("cart-lines").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><span>'+x.name+'<small>'+money(x.price)+' each</small><small>ADDED · '+(Array.isArray(x.addedTimes)&&x.addedTimes.length?new Date(x.addedTimes[x.addedTimes.length-1]).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"TIME NOT RECORDED")+'</small>'+(x.runningQty>0?'<small class="running-tag">RUNNING ORDER · +'+x.runningQty+'</small>':'')+'</span><div class="qty"><button data-n="'+x.name+'" data-d="-1">−</button><b>'+x.qty+'</b><button data-n="'+x.name+'" data-d="1">+</button></div><strong>'+money(x.price*x.qty)+'</strong></div>').join(""):'<p class="cart-empty">No items ordered for this table yet.</p>';
  document.getElementById("cart-total").textContent=money(total);
  document.getElementById("active-table-note").textContent=selectedTable?selectedTable+" selected · "+count+" item(s) in this table's order.": "Select a table to open its menu.";
  updateOrderElapsed();
@@ -337,7 +351,7 @@ function selectTable(id){
  document.getElementById("add-items-toggle").textContent="＋ ADD ITEMS";
  drawCart();
 }
-document.querySelectorAll("[data-top-table]").forEach(b=>b.addEventListener("click",()=>selectTable(b.dataset.topTable)));
+document.getElementById("top-table-panel").addEventListener("click",e=>{const b=e.target.closest("[data-top-table]");if(b)selectTable(b.dataset.topTable)});
 document.getElementById("add-items-toggle").addEventListener("click",()=>{
  const panel=document.getElementById("menu-add-panel");
  panel.hidden=!panel.hidden;
