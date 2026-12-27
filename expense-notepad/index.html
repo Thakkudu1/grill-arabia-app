@@ -86,7 +86,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('beforeunload',save);
 
 $('add').addEventListener('click',()=>{entries.push({name:'',qty:'',amount:''});draw();save();rows.lastElementChild?.querySelector('input')?.focus()});
-$('print').addEventListener('click',()=>window.print());
+$('print').addEventListener('click',()=>{const oldTitle=document.title;const d=$('date').value||'No-Date';document.title='Grill Poondi - '+d;window.addEventListener('afterprint',()=>{document.title=oldTitle},{once:true});window.print()});
 $('clear').addEventListener('click',()=>{if(confirm('Clear all entries for this date? This cannot be undone.')){localStorage.removeItem(key());$('ob').value='';['systemSale','obSummary','purchase','cash','jeep','salaryTotal','cashBalance','extraNote'].forEach(id=>$(id).value='');$('remainingBalance').textContent='₹0.00';$('remainingStatus').textContent='Enter cash balance and salary';$('paymentTotal').textContent='₹0.00';$('afterOB').textContent='₹0.00';$('cashDifference').textContent='₹0.00';$('differenceStatus').textContent='Enter amounts';entries=[];draw();$('saveState').textContent='● Cleared'}})
 function updateConnection(){const offline=!navigator.onLine;$('saveState').textContent=offline?'● OFFLINE · SAVING ON THIS PHONE':'● ONLINE · SAVING ON THIS PHONE'}
 window.addEventListener('online',updateConnection);window.addEventListener('offline',updateConnection);
