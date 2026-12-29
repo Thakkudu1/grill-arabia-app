@@ -226,8 +226,8 @@ body.menu-popup-open::before{content:"";position:fixed;inset:0;background:#000d;
  </section>
 </div></main>
 
-<div id="table-details-modal" hidden><section id="table-details-card"><h2 id="table-details-title">T1 ORDER DETAILS</h2><div id="table-details-subtitle" style="color:#b8b0a2;font-size:12px"></div><div id="table-details-items"></div><div id="table-details-total"><span>TOTAL AMOUNT</span><span id="table-details-total-value">₹0</span></div><div id="table-details-actions"><button id="details-add-items" type="button">＋ ADD ITEMS</button><button id="details-paid" type="button">✓ PAID</button><button id="details-close" type="button">CLOSE</button></div></section></div>
-<div id="payment-method-modal" hidden style="position:fixed;inset:0;z-index:10020;background:#000d;display:flex;align-items:center;justify-content:center;padding:18px"><section style="width:min(100%,360px);background:#171717;border:1px solid #b58a27;border-radius:18px;padding:22px;text-align:center;box-shadow:0 18px 55px #000"><h2 style="color:#f4bd35;margin:0 0 8px">SELECT PAYMENT</h2><p style="color:#c8c0b2;margin:0 0 18px;font-size:13px">Choose how the customer paid</p><div style="display:grid;gap:10px"><button type="button" data-payment-method="GPay" style="padding:14px;border:0;border-radius:10px;background:#f4bd35;color:#171717;font-weight:900;font-size:16px">GPay</button><button type="button" data-payment-method="Cash" style="padding:14px;border:0;border-radius:10px;background:#eee;color:#171717;font-weight:900;font-size:16px">CASH</button><button type="button" data-payment-method="Other" style="padding:14px;border:0;border-radius:10px;background:#333;color:#fff;font-weight:900;font-size:16px">OTHER</button><button id="payment-cancel" type="button" style="padding:11px;border:1px solid #777;border-radius:10px;background:transparent;color:#fff">CANCEL</button></div></section></div>
+<div id="table-details-modal" hidden><section id="table-details-card"><h2 id="table-details-title">T1 ORDER DETAILS</h2><div id="table-details-subtitle" style="color:#b8b0a2;font-size:12px"></div><div id="table-details-items"></div><div id="table-details-total"><span>TOTAL AMOUNT</span><span id="table-details-total-value">₹0</span></div><div id="table-details-actions" style="display:flex;flex-wrap:wrap;gap:8px"><button id="details-add-items" type="button">＋ ADD ITEMS</button><div id="payment-choice-row" style="display:flex;gap:6px;flex:1;min-width:190px"><button type="button" data-payment-choice="GPay" style="flex:1;padding:10px 5px;border:1px solid #f4bd35;border-radius:8px;background:#f4bd35;color:#171717;font-weight:900">GPay</button><button type="button" data-payment-choice="Cash" style="flex:1;padding:10px 5px;border:1px solid #666;border-radius:8px;background:#292929;color:#fff;font-weight:900">Cash</button><button type="button" data-payment-choice="Other" style="flex:1;padding:10px 5px;border:1px solid #666;border-radius:8px;background:#292929;color:#fff;font-weight:900">Other</button></div><button id="details-paid" type="button">✓ MARK AS PAID</button><button id="details-close" type="button">CLOSE</button></div></section></div>
+
 <script>const sections=[
 {title:"Biryani",items:[["Plain Biriyani (Khushka)",150],["Chicken Biriyani",230],["Chicken Bucket Biriyani 3 Nos",700],["Chicken Bucket Biriyani 5 Nos",1200]]},
 {title:"Mandi",items:[["Alfaham Mandi - Quarter",300],["Alfaham Mandi - Half",650],["Alfaham Mandi - Full",1200],["Grill Mandi - Quarter",300],["Grill Mandi - Half",650],["Grill Mandi - Full",1200],["Mandi Rice (Plain)",150]]},
@@ -292,7 +292,7 @@ function updateOrderElapsed(){
  const el=document.getElementById("order-elapsed");
  const selectedStart=selectedTable?Number(orderStartedAt[selectedTable]||0):0;
  const selectedMins=selectedStart?Math.floor((Date.now()-selectedStart)/60000):0;
- const selectedQty=selectedTable?(tableCarts[selectedTable]||[]).reduce((n,x)=>n+x.qty,0):0;
+ const selectedQty=selectedTable&&!paidTables[selectedTable]?(tableCarts[selectedTable]||[]).reduce((n,x)=>n+x.qty,0):0;
  if(el){
   const age=selectedTable?elapsedLabel(selectedTable):"";
   el.hidden=!age;
@@ -306,10 +306,10 @@ function updateOrderElapsed(){
   const id=b.dataset.topTable, start=Number(orderStartedAt[id]||0);
   const mins=start?Math.floor((Date.now()-start)/60000):0;
   const ageText=elapsedLabel(id), qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);
-  b.classList.toggle("order-fresh",qty>0&&mins<10);
-  b.classList.toggle("order-warning",qty>0&&mins>=10&&mins<15);
-  b.classList.toggle("order-danger",qty>0&&mins>=15);
-  if(qty>0&&mins>=15)overdueExists=true;
+  b.classList.toggle("order-fresh",qty>0&&!paidTables[id]&&mins<10);
+  b.classList.toggle("order-warning",qty>0&&!paidTables[id]&&mins>=10&&mins<15);
+  b.classList.toggle("order-danger",qty>0&&!paidTables[id]&&mins>=15);
+  if(qty>0&&!paidTables[id]&&mins>=15)overdueExists=true;
   const status=mins>=15?"OVER TIME":mins>=10?"WAITING":"ON TIME";
   const amount=orderTotal(tableCarts[id]||[]);
   b.innerHTML=(paidTables[id]?"✓ "+id:qty?id+" · "+qty+" · "+money(amount):id)+(paidTables[id]?"":qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
@@ -600,16 +600,17 @@ function showTableDetails(id){
 document.getElementById("details-close").addEventListener("click",()=>document.getElementById("table-details-modal").hidden=true);
 document.getElementById("table-details-modal").addEventListener("click",e=>{if(e.target.id==="table-details-modal")e.currentTarget.hidden=true});
 document.getElementById("details-add-items").addEventListener("click",()=>{document.getElementById("table-details-modal").hidden=true;document.getElementById("menu-add-panel").hidden=false;document.body.classList.add("menu-popup-open");document.getElementById("add-items-toggle").textContent="− HIDE MENU";drawMenu();search.focus()});
-document.getElementById("details-paid").addEventListener("click",()=>{if(!selectedTable||paidTables[selectedTable])return;if(!cart.length){alert("No order to mark as paid.");return}document.getElementById("payment-method-modal").hidden=false;});
-document.getElementById("payment-method-modal").addEventListener("click",e=>{
- const b=e.target.closest("[data-payment-method]");
- if(e.target.id==="payment-method-modal"||e.target.id==="payment-cancel"){document.getElementById("payment-method-modal").hidden=true;return}
- if(!b||!selectedTable||paidTables[selectedTable])return;
- const method=b.dataset.paymentMethod;
- archiveCurrentOrder(selectedTable,undefined,method);
- paidTables[selectedTable]=method;savePaidTables();
+let selectedPaymentMethod="GPay";
+document.querySelectorAll("[data-payment-choice]").forEach(b=>b.addEventListener("click",()=>{
+ selectedPaymentMethod=b.dataset.paymentChoice;
+ document.querySelectorAll("[data-payment-choice]").forEach(x=>{const active=x===b;x.style.background=active?"#f4bd35":"#292929";x.style.color=active?"#171717":"#fff";x.style.borderColor=active?"#f4bd35":"#666"});
+}));
+document.getElementById("details-paid").addEventListener("click",()=>{
+ if(!selectedTable||paidTables[selectedTable])return;
+ if(!cart.length){alert("No order to mark as paid.");return}
+ archiveCurrentOrder(selectedTable,undefined,selectedPaymentMethod);
+ paidTables[selectedTable]=selectedPaymentMethod;savePaidTables();
  submittedTables[selectedTable]=false;saveOrders();
- document.getElementById("payment-method-modal").hidden=true;
  drawCart();showTableDetails(selectedTable);
 });
 
