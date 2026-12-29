@@ -391,6 +391,7 @@ const money=n=>"₹"+Number(n).toLocaleString("en-IN");
 function saveOrders(){localStorage.setItem("grillArabiaTableOrders",JSON.stringify(tableCarts));localStorage.setItem("grillArabiaSubmittedTables",JSON.stringify(submittedTables))}
 function getOrderHistory(){try{return JSON.parse(localStorage.getItem("grillArabiaOrderHistory")||"[]")}catch(e){return []}}
 function archiveCurrentOrder(id,dateOverride){
+ if(paidTables[id])return;
  const items=(tableCarts[id]||[]).filter(x=>x.qty>0).map(x=>({name:x.name,price:Number(x.price),qty:Number(x.qty)}));
  if(!items.length)return;
  const total=items.reduce((sum,x)=>sum+x.price*x.qty,0);
