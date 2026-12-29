@@ -158,6 +158,23 @@ body.menu-popup-open::before{content:"";position:fixed;inset:0;background:#000d;
 #table-details-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}#table-details-actions button{padding:14px 10px;border-radius:7px;font-weight:900;font-size:14px;cursor:pointer}#details-add-items{background:#f4b52c;color:#171109;border:0}#details-paid{background:#0d5c39;color:#fff;border:1px solid #28d68b}#details-close{grid-column:1/-1;background:#24221d;color:#eee;border:1px solid #666}
 #top-table-panel .table-choice.is-paid{background:linear-gradient(145deg,#087b4b,#06432d)!important;border:2px solid #4af0a2!important;color:#fff!important;box-shadow:0 0 16px #20c98555!important}
 #top-table-panel .table-choice.is-paid::after{content:'PAID';font-size:10px;letter-spacing:1px;color:#8affc5}
+
+/* Running orders use the main yellow table colour; paid tables remain green. */
+.table-choice.has-order:not(.is-paid),
+.table-choice.has-order.order-fresh,
+.table-choice.has-order.order-warning,
+.table-choice.has-order.order-danger{
+ background:linear-gradient(145deg,#ffe27a,#e0a522)!important;
+ border:2px solid #ffdf70!important;
+ color:#171109!important;
+ box-shadow:0 0 13px #f4bd3580,inset 0 1px 0 #fff4c4!important;
+ animation:none!important;
+}
+.table-choice.has-order:not(.is-paid)::before{
+ border-color:#f4bd35!important;
+ box-shadow:0 0 13px #f4bd3566,inset 0 0 15px #f4bd3520!important;
+}
+.table-choice.has-order:not(.is-paid) .table-age{color:#3b2900!important}
 </style></head><body>
 <div id="site-lock" style="position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;padding:24px">
  <form id="site-lock-form" style="width:min(360px,100%);background:#090909;border:1px solid #9b7839;border-radius:18px;padding:28px;text-align:center;box-shadow:0 16px 50px #000">
