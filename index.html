@@ -297,8 +297,8 @@ function updateOrderElapsed(){
   const age=selectedTable?elapsedLabel(selectedTable):"";
   el.hidden=!age;
   el.classList.toggle("order-fresh",selectedQty>0&&selectedMins<10);
-  el.classList.toggle("order-warning",selectedQty>0&&selectedMins>=10&&selectedMins<20);
-  el.classList.toggle("order-danger",selectedQty>0&&selectedMins>=20);
+  el.classList.toggle("order-warning",selectedQty>0&&selectedMins>=10&&selectedMins<15);
+  el.classList.toggle("order-danger",selectedQty>0&&selectedMins>=15);
   el.textContent=age?"ORDER AGE · "+age+(selectedMins>=15?" · OVER TIME":selectedMins>=10?" · WAITING":" · ON TIME"):"";
  }
  let overdueExists=false;
@@ -307,10 +307,10 @@ function updateOrderElapsed(){
   const mins=start?Math.floor((Date.now()-start)/60000):0;
   const ageText=elapsedLabel(id), qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);
   b.classList.toggle("order-fresh",qty>0&&mins<10);
-  b.classList.toggle("order-warning",qty>0&&mins>=10&&mins<20);
-  b.classList.toggle("order-danger",qty>0&&mins>=20);
-  if(qty>0&&mins>=20)overdueExists=true;
-  const status=mins>=20?"OVER TIME":mins>=10?"WAITING":"ON TIME";
+  b.classList.toggle("order-warning",qty>0&&mins>=10&&mins<15);
+  b.classList.toggle("order-danger",qty>0&&mins>=15);
+  if(qty>0&&mins>=15)overdueExists=true;
+  const status=mins>=15?"OVER TIME":mins>=10?"WAITING":"ON TIME";
   const amount=orderTotal(tableCarts[id]||[]);
   b.innerHTML=(paidTables[id]?"✓ "+id:qty?id+" · "+qty+" · "+money(amount):id)+(paidTables[id]?"":qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
  });
