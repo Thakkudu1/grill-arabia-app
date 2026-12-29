@@ -306,7 +306,7 @@ if(alarmButton)alarmButton.addEventListener("click",async()=>{
   if(status)status.textContent="Sound could not start. Turn up media volume and tap this button again.";
  }
 });
-function updateOrderElapsed(){
+\n/* Compact amount badge on occupied table and parcel tiles */\n#top-table-panel .table-choice{position:relative}\n#top-table-panel .table-tile-name{display:block;line-height:1.1}\n#top-table-panel .table-tile-amount{display:block;align-self:flex-end;margin-top:2px;padding:3px 6px;border-radius:5px;background:#f4b52c;color:#17130b;font-size:11px;font-weight:900;letter-spacing:0;line-height:1.2;white-space:nowrap;box-shadow:0 2px 6px #0009}\n@media(max-width:520px){#top-table-panel .table-tile-amount{font-size:10px;padding:3px 5px}}\n\nfunction updateOrderElapsed(){
  const el=document.getElementById("order-elapsed");
  const selectedStart=selectedTable?Number(orderStartedAt[selectedTable]||0):0;
  const selectedMins=selectedStart?Math.floor((Date.now()-selectedStart)/60000):0;
@@ -330,7 +330,7 @@ function updateOrderElapsed(){
   if(qty>0&&submittedTables[id]&&!paidTables[id]&&mins>=15)overdueExists=true;
   const status=mins>=15?"OVER TIME":mins>=10?"WAITING":"ON TIME";
   const amount=orderTotal(tableCarts[id]||[]);
-  b.innerHTML=(paidTables[id]?"✓ "+id:qty?id+" · "+qty+" · "+money(amount):id)+(paidTables[id]?"":qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
+  b.innerHTML='<span class="table-tile-name">'+(paidTables[id]?"✓ "+id:id)+(qty?'</span><span class="table-tile-amount">'+money(amount)+'</span>':'</span>')+(qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
  });
  if(overdueExists&&Date.now()-lastAlarmAt>=30000){if(playOrderAlarm())lastAlarmAt=Date.now()}
 }
