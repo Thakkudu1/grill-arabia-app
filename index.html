@@ -389,6 +389,8 @@ function archivePreviousDayIfNeeded(){
   delete orderStartedAt[id];
  });
  saveOrders();saveOrderTimes();
+ cart=[];selectedTable="";
+ const workspace=document.getElementById("table-workspace");if(workspace)workspace.hidden=true;
  localStorage.setItem("grillArabiaActiveDay",today);
 }
 function orderTotal(items){return (items||[]).reduce((sum,x)=>sum+Number(x.price||0)*Number(x.qty||0),0)}
@@ -546,6 +548,7 @@ function drawCart(){
  // Avoid rebuilding the complete menu when it is hidden.
  if(!document.getElementById("menu-add-panel").hidden)drawMenu();
  document.querySelectorAll(".qty button").forEach(b=>b.onclick=()=>change(b.dataset.n,Number(b.dataset.d)));
+ renderDailySales();
 }
 function selectTable(id){
  if(selectedTable)tableCarts[selectedTable]=cart;
