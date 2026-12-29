@@ -365,13 +365,13 @@ const cats=["All",...sections.map(s=>s.title)];
 const money=n=>"₹"+Number(n).toLocaleString("en-IN");
 function saveOrders(){localStorage.setItem("grillArabiaTableOrders",JSON.stringify(tableCarts));localStorage.setItem("grillArabiaSubmittedTables",JSON.stringify(submittedTables))}
 function getOrderHistory(){try{return JSON.parse(localStorage.getItem("grillArabiaOrderHistory")||"[]")}catch(e){return []}}
-function archiveCurrentOrder(id){
+function archiveCurrentOrder(id,dateOverride){
  const items=(tableCarts[id]||[]).filter(x=>x.qty>0).map(x=>({name:x.name,price:Number(x.price),qty:Number(x.qty)}));
  if(!items.length)return;
  const total=items.reduce((sum,x)=>sum+x.price*x.qty,0);
  const now=new Date();
  const history=getOrderHistory();
- history.unshift({id:"GA-"+now.getTime()+"-"+Math.random().toString(36).slice(2,7),location:id,items,total,createdAt:now.toISOString(),date:now.toLocaleDateString("en-IN")});
+ history.unshift({id:"GA-"+now.getTime()+"-"+Math.random().toString(36).slice(2,7),location:id,items,total,createdAt:now.toISOString(),date:dateOverride||now.toLocaleDateString("en-IN")});
  localStorage.setItem("grillArabiaOrderHistory",JSON.stringify(history));
 }
 function localDayKey(date=new Date()){
@@ -383,7 +383,7 @@ function archivePreviousDayIfNeeded(){
  if(!last){localStorage.setItem("grillArabiaActiveDay",today);return}
  if(last===today)return;
  Object.keys(tableCarts).forEach(id=>{
-  archiveCurrentOrder(id);
+  archiveCurrentOrder(id,new Date(last+"T12:00:00").toLocaleDateString("en-IN"));
   tableCarts[id]=[];
   delete submittedTables[id];
   delete orderStartedAt[id];
@@ -426,7 +426,7 @@ function restoreDataBackup(file){
 }
 async function clearAllTables(){
  const ids=Object.keys(tableCarts);
- const count=ids.reduce((n,id)=>n+(tableCarts[id]||[]).some(x=>x.qty>0)?1:0,0);
+ const count=ids.reduce((n,id)=>n+((tableCarts[id]||[]).some(x=>x.qty>0)?1:0),0);
  if(!count){alert("There are no active table or parcel orders to clear.");return}
  if(!confirm("Clear ALL "+count+" active table/parcel orders? Every order will first be saved to Order History. This cannot be undone from the screen."))return;
  ids.forEach(id=>{archiveCurrentOrder(id);tableCarts[id]=[];delete submittedTables[id];delete orderStartedAt[id]});
@@ -635,7 +635,7 @@ document.getElementById("site-lock-form").addEventListener("submit",function(e){
  }
 });
 drawCart();renderDailySales();
-setInterval(renderDailySales,5000);
+setInterval(()=>{archivePreviousDayIfNeeded();renderDailySales();},15000);
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 }
