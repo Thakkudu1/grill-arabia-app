@@ -198,7 +198,10 @@
  </div>
 </div>
  <section id="daily-sales-panel" style="max-width:760px;margin:24px auto 0;padding:18px;background:#090909;border:1px solid #9b7839;border-radius:12px">
-  <div style="color:#f4b52c;font-weight:900;font-size:17px">TODAY'S SALES SUMMARY</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div style="color:#f4b52c;font-weight:900;font-size:17px">TODAY'S SALES SUMMARY</div>
+   <button id="reset-daily-sales" type="button" style="padding:10px 12px;border:1px solid #d9534f;border-radius:7px;background:#25100f;color:#ff8279;font-size:12px;font-weight:900">CLEAR TODAY'S SALES</button>
+  </div>
   <div id="daily-sales-date" style="margin:6px 0 12px;color:#b8b0a2;font-size:12px"></div>
   <div style="display:flex;justify-content:space-between;gap:10px;color:#eee;padding:8px 0"><span>Completed / cleared orders</span><b id="daily-cleared-total" style="color:#f4b52c">₹0</b></div>
   <div style="display:flex;justify-content:space-between;gap:10px;color:#eee;padding:8px 0"><span>Current running tables & parcels</span><b id="daily-running-total" style="color:#f4b52c">₹0</b></div>
@@ -396,7 +399,8 @@ function archivePreviousDayIfNeeded(){
 function orderTotal(items){return (items||[]).reduce((sum,x)=>sum+Number(x.price||0)*Number(x.qty||0),0)}
 function renderDailySales(){
  const today=new Date().toLocaleDateString("en-IN");
- const history=getOrderHistory().filter(o=>o.date===today);
+ const resetKey=localStorage.getItem("grillArabiaSalesResetDay")===localDayKey()?Number(localStorage.getItem("grillArabiaSalesResetAt")||0):0;
+ const history=getOrderHistory().filter(o=>o.date===today&&(!resetKey||new Date(o.createdAt||0).getTime()>resetKey));
  const cleared=history.reduce((sum,o)=>sum+Number(o.total||0),0);
  const running=Object.values(tableCarts).reduce((sum,items)=>sum+orderTotal(items),0);
  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
@@ -440,6 +444,13 @@ async function clearAllTables(){
  alert("All active tables and parcels are cleared. Sales have been saved in Order History.");
 }
 document.getElementById("clear-all-tables").addEventListener("click",clearAllTables);
+document.getElementById("reset-daily-sales").addEventListener("click",()=>{
+ if(!confirm("Clear the sales amount shown for today? Old orders will remain safely in Order History. New orders will start counting from now."))return;
+ localStorage.setItem("grillArabiaSalesResetDay",localDayKey());
+ localStorage.setItem("grillArabiaSalesResetAt",String(Date.now()));
+ renderDailySales();
+ alert("Today's sales summary has been reset. Order History is محفوظ / محفوظ محفوظ."); 
+});
 document.getElementById("backup-data").addEventListener("click",downloadDataBackup);
 document.getElementById("restore-data").addEventListener("change",e=>{if(e.target.files&&e.target.files[0])restoreDataBackup(e.target.files[0]);e.target.value=""});
 archivePreviousDayIfNeeded();
