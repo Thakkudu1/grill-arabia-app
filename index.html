@@ -150,6 +150,14 @@ body.menu-popup-open::before{content:"";position:fixed;inset:0;background:#000d;
 #menu-add-panel .tools{margin-top:8px}
 #menu-add-panel #done-adding-items{position:sticky;top:0;z-index:2;box-shadow:0 5px 15px #0009}
 @media(max-width:600px){#menu-add-panel{inset:6px!important;padding:12px!important;border-radius:10px!important}#menu-add-panel .grid{grid-template-columns:1fr}}
+
+/* Same-screen table order details popup and paid state */
+#table-details-modal[hidden]{display:none!important}#table-details-modal{position:fixed;inset:0;z-index:11000;background:#000d;display:flex;align-items:center;justify-content:center;padding:14px}
+#table-details-card{width:min(620px,100%);max-height:88vh;overflow:auto;background:#090909;border:2px solid #d5a84e;border-radius:15px;padding:18px;box-shadow:0 18px 70px #000}
+#table-details-card h2{color:#f4b52c;margin:0 0 8px;font-size:23px}#table-details-items{margin:12px 0}#table-details-items .detail-row{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #393126;color:#f5ead5;font-size:14px}#table-details-items small{display:block;color:#f4b52c;margin-top:4px;font-size:11px}#table-details-total{display:flex;justify-content:space-between;color:#f4b52c;font-size:20px;font-weight:900;padding:14px 0;border-top:1px solid #80642f}
+#table-details-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}#table-details-actions button{padding:14px 10px;border-radius:7px;font-weight:900;font-size:14px;cursor:pointer}#details-add-items{background:#f4b52c;color:#171109;border:0}#details-paid{background:#0d5c39;color:#fff;border:1px solid #28d68b}#details-close{grid-column:1/-1;background:#24221d;color:#eee;border:1px solid #666}
+#top-table-panel .table-choice.is-paid{background:linear-gradient(145deg,#087b4b,#06432d)!important;border:2px solid #4af0a2!important;color:#fff!important;box-shadow:0 0 16px #20c98555!important}
+#top-table-panel .table-choice.is-paid::after{content:'PAID';font-size:10px;letter-spacing:1px;color:#8affc5}
 </style></head><body>
 <div id="site-lock" style="position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;padding:24px">
  <form id="site-lock-form" style="width:min(360px,100%);background:#090909;border:1px solid #9b7839;border-radius:18px;padding:28px;text-align:center;box-shadow:0 16px 50px #000">
@@ -217,6 +225,8 @@ body.menu-popup-open::before{content:"";position:fixed;inset:0;background:#000d;
   <div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #66532d;margin-top:8px;padding-top:14px;color:#f4b52c;font-size:21px;font-weight:900"><span>DAY TOTAL</span><b id="daily-grand-total">₹0</b></div>
  </section>
 </div></main>
+
+<div id="table-details-modal" hidden><section id="table-details-card"><h2 id="table-details-title">T1 ORDER DETAILS</h2><div id="table-details-subtitle" style="color:#b8b0a2;font-size:12px"></div><div id="table-details-items"></div><div id="table-details-total"><span>TOTAL AMOUNT</span><span id="table-details-total-value">₹0</span></div><div id="table-details-actions"><button id="details-add-items" type="button">＋ ADD ITEMS</button><button id="details-paid" type="button">✓ PAID</button><button id="details-close" type="button">CLOSE</button></div></section></div>
 <script>const sections=[
 {title:"Biryani",items:[["Plain Biriyani (Khushka)",150],["Chicken Biriyani",230],["Chicken Bucket Biriyani 3 Nos",700],["Chicken Bucket Biriyani 5 Nos",1200]]},
 {title:"Mandi",items:[["Alfaham Mandi - Quarter",300],["Alfaham Mandi - Half",650],["Alfaham Mandi - Full",1200],["Grill Mandi - Quarter",300],["Grill Mandi - Half",650],["Grill Mandi - Full",1200],["Mandi Rice (Plain)",150]]},
@@ -301,13 +311,16 @@ function updateOrderElapsed(){
   if(qty>0&&mins>=20)overdueExists=true;
   const status=mins>=20?"OVER TIME":mins>=10?"WAITING":"ON TIME";
   const amount=orderTotal(tableCarts[id]||[]);
-  b.innerHTML=(qty?id+" · "+qty+" · "+money(amount):id)+(qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
+  b.innerHTML=(paidTables[id]?"✓ "+id:qty?id+" · "+qty+" · "+money(amount):id)+(paidTables[id]?"":qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
  });
  if(overdueExists&&Date.now()-lastAlarmAt>=30000){if(playOrderAlarm())lastAlarmAt=Date.now()}
 }
 setInterval(updateOrderElapsed,5000);
 const tableCarts=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaTableOrders")||"{}")}catch(e){return {}}})();
 const submittedTables=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaSubmittedTables")||"{}")}catch(e){return {}}})();
+const paidTables=(()=>{try{return JSON.parse(localStorage.getItem("grillArabiaPaidTables")||"{}")}catch(e){return {}}})();
+function savePaidTables(){localStorage.setItem("grillArabiaPaidTables",JSON.stringify(paidTables))}
+
 for(let i=1;i<=7;i++){const id="T"+i;if(!Array.isArray(tableCarts[id]))tableCarts[id]=[]}
 const parcelOptions=document.getElementById("top-parcel-options");
 function renderParcelOptions(){
@@ -411,7 +424,7 @@ function renderDailySales(){
  const resetKey=localStorage.getItem("grillArabiaSalesResetDay")===localDayKey()?Number(localStorage.getItem("grillArabiaSalesResetAt")||0):0;
  const history=getOrderHistory().filter(o=>o.date===today&&(!resetKey||new Date(o.createdAt||0).getTime()>resetKey));
  const cleared=history.reduce((sum,o)=>sum+Number(o.total||0),0);
- const running=Object.values(tableCarts).reduce((sum,items)=>sum+orderTotal(items),0);
+ const running=Object.entries(tableCarts).reduce((sum,[id,items])=>sum+(paidTables[id]?0:orderTotal(items)),0);
  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  put("daily-sales-date",new Date().toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"}));
  put("daily-cleared-total",money(cleared));put("daily-running-total",money(running));put("daily-grand-total",money(cleared+running));
@@ -444,7 +457,7 @@ async function clearAllTables(){
  const count=ids.reduce((n,id)=>n+((tableCarts[id]||[]).some(x=>x.qty>0)?1:0),0);
  if(!count){alert("There are no active table or parcel orders to clear.");return}
  if(!confirm("Clear ALL "+count+" active table/parcel orders? Every order will first be saved to Order History. This cannot be undone from the screen."))return;
- ids.forEach(id=>{archiveCurrentOrder(id);tableCarts[id]=[];delete submittedTables[id];delete orderStartedAt[id]});
+ ids.forEach(id=>{archiveCurrentOrder(id);tableCarts[id]=[];delete submittedTables[id];delete paidTables[id];delete orderStartedAt[id]});savePaidTables();
  saveOrders();saveOrderTimes();cart=[];selectedTable="";
  document.getElementById("table-workspace").hidden=true;
  document.getElementById("menu-add-panel").hidden=true;
@@ -540,6 +553,7 @@ function drawMenu(){
 function add(name,price){
  if(!selectedTable)return;
  const addedAt=Date.now();
+ if(paidTables[selectedTable]){delete paidTables[selectedTable];savePaidTables()}
  if(!orderStartedAt[selectedTable]){orderStartedAt[selectedTable]=addedAt;saveOrderTimes()}
  const found=cart.find(x=>x.name===name);
  if(found){found.qty++;if(!Array.isArray(found.addedTimes))found.addedTimes=[];found.addedTimes.push(addedAt);if(submittedTables[selectedTable])found.runningQty=(found.runningQty||0)+1}
@@ -563,13 +577,29 @@ function drawCart(){
  document.getElementById("cart-total").textContent=money(total);
  document.getElementById("active-table-note").textContent=selectedTable?selectedTable+" selected · "+count+" item(s) · TOTAL "+money(total): "Select a table to open its menu.";
  updateOrderElapsed();
- document.querySelectorAll("[data-top-table]").forEach(b=>{const id=b.dataset.topTable;const qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);b.classList.toggle("active",id===selectedTable);b.classList.toggle("has-order",qty>0)});
+ document.querySelectorAll("[data-top-table]").forEach(b=>{const id=b.dataset.topTable;const qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);b.classList.toggle("active",id===selectedTable);b.classList.toggle("has-order",qty>0);b.classList.toggle("is-paid",!!paidTables[id])});
  updateOrderElapsed();
  // Avoid rebuilding the complete menu when it is hidden.
  if(!document.getElementById("menu-add-panel").hidden)drawMenu();
  document.querySelectorAll(".qty button").forEach(b=>b.onclick=()=>change(b.dataset.n,Number(b.dataset.d)));
  renderDailySales();
 }
+
+function showTableDetails(id){
+ const items=tableCarts[id]||[],total=orderTotal(items),count=items.reduce((n,x)=>n+Number(x.qty||0),0);
+ document.getElementById("table-details-title").textContent=id+(id.startsWith("P")?" · PARCEL ORDER":" · TABLE ORDER");
+ document.getElementById("table-details-subtitle").textContent=count+" item(s) · "+(paidTables[id]?"PAYMENT RECEIVED":"RUNNING ORDER");
+ document.getElementById("table-details-items").innerHTML=items.length?items.map(x=>'<div class="detail-row"><span>'+x.name+' × '+x.qty+(x.runningQty>0?'<small>RUNNING ORDER · NEW +'+x.runningQty+'</small>':'')+'</span><b>'+money(x.price*x.qty)+'</b></div>').join(""):'<p style="color:#b8b0a2">No items added yet.</p>';
+ document.getElementById("table-details-total-value").textContent=money(total);
+ document.getElementById("details-paid").textContent=paidTables[id]?"✓ PAID":"✓ MARK AS PAID";
+ document.getElementById("details-paid").disabled=!!paidTables[id];document.getElementById("details-paid").style.opacity=paidTables[id]?".6":"1";
+ document.getElementById("table-details-modal").hidden=false;
+}
+document.getElementById("details-close").addEventListener("click",()=>document.getElementById("table-details-modal").hidden=true);
+document.getElementById("table-details-modal").addEventListener("click",e=>{if(e.target.id==="table-details-modal")e.currentTarget.hidden=true});
+document.getElementById("details-add-items").addEventListener("click",()=>{document.getElementById("table-details-modal").hidden=true;document.getElementById("menu-add-panel").hidden=false;document.body.classList.add("menu-popup-open");document.getElementById("add-items-toggle").textContent="− HIDE MENU";drawMenu();search.focus()});
+document.getElementById("details-paid").addEventListener("click",()=>{if(!selectedTable||paidTables[selectedTable])return;if(!cart.length){alert("No order to mark as paid.");return}if(!confirm("Mark "+selectedTable+" as PAID? This order will be saved in Order History."))return;archiveCurrentOrder(selectedTable);paidTables[selectedTable]=true;savePaidTables();submittedTables[selectedTable]=false;saveOrders();drawCart();showTableDetails(selectedTable);});
+
 function selectTable(id){
  if(selectedTable)tableCarts[selectedTable]=cart;
  selectedTable=id;cart=(tableCarts[id]||[]).map(x=>({...x}));
@@ -577,11 +607,11 @@ function selectTable(id){
  document.getElementById("table-workspace").hidden=false;
  document.getElementById("selected-table-title").textContent=id+(id.startsWith("P")?" PARCEL ORDER":" TABLE ORDER");
  document.getElementById("cart-title").textContent=id+(id.startsWith("P")?" PARCEL ORDER":" TABLE ORDER");
- document.getElementById("menu-add-panel").hidden=false;
- document.body.classList.add("menu-popup-open");
+ document.getElementById("menu-add-panel").hidden=true;
+ document.body.classList.remove("menu-popup-open");
  document.getElementById("add-items-toggle").textContent="＋ OPEN MENU";
- drawMenu();
  drawCart();
+ showTableDetails(id);
 }
 document.getElementById("top-table-panel").addEventListener("click",e=>{const b=e.target.closest("[data-top-table]");if(b)selectTable(b.dataset.topTable)});
 document.getElementById("add-items-toggle").addEventListener("click",()=>{
@@ -602,6 +632,7 @@ document.getElementById("clear-table").addEventListener("click",()=>{
  if(!selectedTable){alert("Please select a table first.");return}
  if(!confirm("Clear all orders for "+selectedTable+" and mark this table as FREE?"))return;
  archiveCurrentOrder(selectedTable);
+ delete paidTables[selectedTable];savePaidTables();
  delete orderStartedAt[selectedTable];saveOrderTimes();
  cart=[];
  tableCarts[selectedTable]=[];
