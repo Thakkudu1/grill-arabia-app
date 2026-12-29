@@ -141,6 +141,15 @@
 #top-table-panel .table-choice{border-radius:17px!important}
 #top-table-panel .table-choice.order-danger{outline:2px solid #ff4545;outline-offset:2px}
 @media(max-width:520px){.alarm-control{padding:11px}#enable-order-alarm{font-size:12px}}
+
+/* Full-screen food menu popup opens immediately after choosing a table */
+#menu-add-panel{position:fixed!important;inset:12px!important;z-index:10050!important;width:auto!important;max-width:900px!important;margin:0 auto!important;padding:16px!important;overflow-y:auto!important;overscroll-behavior:contain;background:#090909!important;border:2px solid #d5a84e!important;border-radius:14px!important;box-shadow:0 18px 70px #000!important}
+#menu-add-panel[hidden]{display:none!important}
+body.menu-popup-open::before{content:"";position:fixed;inset:0;background:#000d;z-index:10040}
+#menu-add-panel .grid{padding-bottom:20px}
+#menu-add-panel .tools{margin-top:8px}
+#menu-add-panel #done-adding-items{position:sticky;top:0;z-index:2;box-shadow:0 5px 15px #0009}
+@media(max-width:600px){#menu-add-panel{inset:6px!important;padding:12px!important;border-radius:10px!important}#menu-add-panel .grid{grid-template-columns:1fr}}
 </style></head><body>
 <div id="site-lock" style="position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;padding:24px">
  <form id="site-lock-form" style="width:min(360px,100%);background:#090909;border:1px solid #9b7839;border-radius:18px;padding:28px;text-align:center;box-shadow:0 16px 50px #000">
@@ -568,20 +577,24 @@ function selectTable(id){
  document.getElementById("table-workspace").hidden=false;
  document.getElementById("selected-table-title").textContent=id+(id.startsWith("P")?" PARCEL ORDER":" TABLE ORDER");
  document.getElementById("cart-title").textContent=id+(id.startsWith("P")?" PARCEL ORDER":" TABLE ORDER");
- document.getElementById("menu-add-panel").hidden=true;
- document.getElementById("add-items-toggle").textContent="＋ ADD ITEMS";
+ document.getElementById("menu-add-panel").hidden=false;
+ document.body.classList.add("menu-popup-open");
+ document.getElementById("add-items-toggle").textContent="＋ OPEN MENU";
+ drawMenu();
  drawCart();
 }
 document.getElementById("top-table-panel").addEventListener("click",e=>{const b=e.target.closest("[data-top-table]");if(b)selectTable(b.dataset.topTable)});
 document.getElementById("add-items-toggle").addEventListener("click",()=>{
  const panel=document.getElementById("menu-add-panel");
  panel.hidden=!panel.hidden;
- document.getElementById("add-items-toggle").textContent=panel.hidden?"＋ ADD ITEMS":"− HIDE MENU";
- if(!panel.hidden){drawMenu();panel.scrollIntoView({behavior:"smooth",block:"start"});search.focus();}
+ document.body.classList.toggle("menu-popup-open",!panel.hidden);
+ document.getElementById("add-items-toggle").textContent=panel.hidden?"＋ OPEN MENU":"− HIDE MENU";
+ if(!panel.hidden){drawMenu();search.focus();}
 });
 document.getElementById("done-adding-items").addEventListener("click",()=>{
  document.getElementById("menu-add-panel").hidden=true;
- document.getElementById("add-items-toggle").textContent="＋ ADD ITEMS";
+ document.body.classList.remove("menu-popup-open");
+ document.getElementById("add-items-toggle").textContent="＋ OPEN MENU";
  document.getElementById("cart-lines").scrollIntoView({behavior:"smooth",block:"center"});
 });
 search.addEventListener("input",drawMenu);
