@@ -164,6 +164,12 @@
    <button type="button" class="table-choice" data-top-table="P1">P1</button><button type="button" class="table-choice" data-top-table="P2">P2</button><button type="button" class="table-choice" data-top-table="P3">P3</button><button type="button" class="table-choice" data-top-table="P4">P4</button><button type="button" class="table-choice" data-top-table="P5">P5</button><button type="button" class="table-choice" data-top-table="P6">P6</button><button type="button" class="table-choice" data-top-table="P7">P7</button><button type="button" class="table-choice" data-top-table="P8">P8</button><button type="button" class="table-choice" data-top-table="P9">P9</button><button type="button" class="table-choice" data-top-table="P10">P10</button><button type="button" class="table-choice" data-top-table="P11">P11</button><button type="button" class="table-choice" data-top-table="P12">P12</button><button type="button" class="table-choice" data-top-table="P13">P13</button><button type="button" class="table-choice" data-top-table="P14">P14</button><button type="button" class="table-choice" data-top-table="P15">P15</button><button type="button" class="table-choice" data-top-table="P16">P16</button><button type="button" class="table-choice" data-top-table="P17">P17</button><button type="button" class="table-choice" data-top-table="P18">P18</button><button type="button" class="table-choice" data-top-table="P19">P19</button><button type="button" class="table-choice" data-top-table="P20">P20</button><button type="button" class="table-choice" data-top-table="P21">P21</button><button type="button" class="table-choice" data-top-table="P22">P22</button>
   </div>
   <div id="active-table-note" class="cart-hint">Select a table or parcel to open its menu.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:760px;margin:16px auto 0">
+   <button id="clear-all-tables" type="button" style="padding:14px 8px;border:1px solid #d9534f;border-radius:8px;background:#25100f;color:#ff8279;font-weight:900">CLEAR ALL TABLES</button>
+   <button id="backup-data" type="button" style="padding:14px 8px;border:1px solid #f4b52c;border-radius:8px;background:#17130b;color:#f4b52c;font-weight:900">BACKUP DATA ↓</button>
+  </div>
+  <label for="restore-data" style="display:block;max-width:760px;margin:8px auto;color:#b8b0a2;font-size:11px;text-align:center">Restore a previously downloaded backup</label>
+  <input id="restore-data" type="file" accept="application/json,.json" style="display:block;max-width:760px;width:100%;margin:0 auto 12px;color:#d8c9a8;font-size:11px">
   <button id="order-history-button" type="button" style="display:block;width:100%;max-width:280px;margin:18px auto 0;padding:13px;border:1px solid #f4b52c;border-radius:9px;background:#17130b;color:#f4b52c;font-weight:900;letter-spacing:.5px">📋 ORDER HISTORY</button>
   <section id="order-history-panel" hidden style="max-width:760px;margin:18px auto;padding:18px;background:#090909;border:1px solid #9b7839;border-radius:12px">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;color:#f4b52c;font:700 24px 'Playfair Display',serif">ORDER HISTORY</h2><button id="close-order-history" type="button" class="secondary">CLOSE</button></div>
@@ -190,6 +196,14 @@
    <p class="cart-hint">New items added to this table will be added to its existing order.</p>
   </div></section>
  </div>
+</div>
+ <section id="daily-sales-panel" style="max-width:760px;margin:24px auto 0;padding:18px;background:#090909;border:1px solid #9b7839;border-radius:12px">
+  <div style="color:#f4b52c;font-weight:900;font-size:17px">TODAY'S SALES SUMMARY</div>
+  <div id="daily-sales-date" style="margin:6px 0 12px;color:#b8b0a2;font-size:12px"></div>
+  <div style="display:flex;justify-content:space-between;gap:10px;color:#eee;padding:8px 0"><span>Completed / cleared orders</span><b id="daily-cleared-total" style="color:#f4b52c">₹0</b></div>
+  <div style="display:flex;justify-content:space-between;gap:10px;color:#eee;padding:8px 0"><span>Current running tables & parcels</span><b id="daily-running-total" style="color:#f4b52c">₹0</b></div>
+  <div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #66532d;margin-top:8px;padding-top:14px;color:#f4b52c;font-size:21px;font-weight:900"><span>DAY TOTAL</span><b id="daily-grand-total">₹0</b></div>
+ </section>
 </div></main>
 <script>const sections=[
 {title:"Biryani",items:[["Plain Biriyani (Khushka)",150],["Chicken Biriyani",230],["Chicken Bucket Biriyani 3 Nos",700],["Chicken Bucket Biriyani 5 Nos",1200]]},
@@ -274,7 +288,8 @@ function updateOrderElapsed(){
   b.classList.toggle("order-danger",qty>0&&mins>=20);
   if(qty>0&&mins>=20)overdueExists=true;
   const status=mins>=20?"OVER TIME":mins>=10?"WAITING":"ON TIME";
-  b.innerHTML=(qty?id+" · "+qty:id)+(qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
+  const amount=orderTotal(tableCarts[id]||[]);
+  b.innerHTML=(qty?id+" · "+qty+" · "+money(amount):id)+(qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
  });
  if(overdueExists&&Date.now()-lastAlarmAt>=30000){if(playOrderAlarm())lastAlarmAt=Date.now()}
 }
@@ -359,6 +374,73 @@ function archiveCurrentOrder(id){
  history.unshift({id:"GA-"+now.getTime()+"-"+Math.random().toString(36).slice(2,7),location:id,items,total,createdAt:now.toISOString(),date:now.toLocaleDateString("en-IN")});
  localStorage.setItem("grillArabiaOrderHistory",JSON.stringify(history));
 }
+function localDayKey(date=new Date()){
+ const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+ return y+"-"+m+"-"+d;
+}
+function archivePreviousDayIfNeeded(){
+ const today=localDayKey(),last=localStorage.getItem("grillArabiaActiveDay");
+ if(!last){localStorage.setItem("grillArabiaActiveDay",today);return}
+ if(last===today)return;
+ Object.keys(tableCarts).forEach(id=>{
+  archiveCurrentOrder(id);
+  tableCarts[id]=[];
+  delete submittedTables[id];
+  delete orderStartedAt[id];
+ });
+ saveOrders();saveOrderTimes();
+ localStorage.setItem("grillArabiaActiveDay",today);
+}
+function orderTotal(items){return (items||[]).reduce((sum,x)=>sum+Number(x.price||0)*Number(x.qty||0),0)}
+function renderDailySales(){
+ const today=new Date().toLocaleDateString("en-IN");
+ const history=getOrderHistory().filter(o=>o.date===today);
+ const cleared=history.reduce((sum,o)=>sum+Number(o.total||0),0);
+ const running=Object.values(tableCarts).reduce((sum,items)=>sum+orderTotal(items),0);
+ const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ put("daily-sales-date",new Date().toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"}));
+ put("daily-cleared-total",money(cleared));put("daily-running-total",money(running));put("daily-grand-total",money(cleared+running));
+}
+async function downloadDataBackup(){
+ const keys=["grillArabiaTableOrders","grillArabiaSubmittedTables","grillArabiaOrderHistory","grillArabiaOrderStartedAt","grillArabiaParcelCount","grillArabiaActiveDay","grillArabiaHistoryPassword"];
+ const data={app:"Grill Arabia POS Backup",version:1,createdAt:new Date().toISOString(),storage:{}};
+ keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data.storage[k]=v});
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="grill-arabia-backup-"+localDayKey()+".json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ alert("Backup downloaded. Keep this JSON file safely; it can restore your orders and history.");
+}
+function restoreDataBackup(file){
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(data.app!=="Grill Arabia POS Backup"||!data.storage)throw new Error("Invalid backup");
+   if(!confirm("Restore this backup? Current data on this browser will be replaced."))return;
+   Object.entries(data.storage).forEach(([k,v])=>localStorage.setItem(k,String(v)));
+   alert("Backup restored. The page will reload now.");location.reload();
+  }catch(e){alert("Backup file is invalid or unreadable.");}
+ };
+ reader.readAsText(file);
+}
+async function clearAllTables(){
+ const ids=Object.keys(tableCarts);
+ const count=ids.reduce((n,id)=>n+(tableCarts[id]||[]).some(x=>x.qty>0)?1:0,0);
+ if(!count){alert("There are no active table or parcel orders to clear.");return}
+ if(!confirm("Clear ALL "+count+" active table/parcel orders? Every order will first be saved to Order History. This cannot be undone from the screen."))return;
+ ids.forEach(id=>{archiveCurrentOrder(id);tableCarts[id]=[];delete submittedTables[id];delete orderStartedAt[id]});
+ saveOrders();saveOrderTimes();cart=[];selectedTable="";
+ document.getElementById("table-workspace").hidden=true;
+ document.getElementById("menu-add-panel").hidden=true;
+ document.getElementById("order-history-panel").hidden=true;
+ drawCart();renderDailySales();updateOrderElapsed();
+ alert("All active tables and parcels are cleared. Sales have been saved in Order History.");
+}
+document.getElementById("clear-all-tables").addEventListener("click",clearAllTables);
+document.getElementById("backup-data").addEventListener("click",downloadDataBackup);
+document.getElementById("restore-data").addEventListener("change",e=>{if(e.target.files&&e.target.files[0])restoreDataBackup(e.target.files[0]);e.target.value=""});
+archivePreviousDayIfNeeded();
 async function historyPasswordHash(value,salt){
  const bytes=new TextEncoder().encode(salt+"|"+value);
  const digest=await crypto.subtle.digest("SHA-256",bytes);
@@ -457,7 +539,7 @@ function drawCart(){
  document.getElementById("cart-count").textContent=count;
  document.getElementById("cart-lines").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><span>'+x.name+'<small>'+money(x.price)+' each</small><small>ADDED · '+(Array.isArray(x.addedTimes)&&x.addedTimes.length?new Date(x.addedTimes[x.addedTimes.length-1]).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}):"TIME NOT RECORDED")+'</small>'+(x.runningQty>0?'<small class="running-tag">RUNNING ORDER · +'+x.runningQty+'</small>':'')+'</span><div class="qty"><button data-n="'+x.name+'" data-d="-1">−</button><b>'+x.qty+'</b><button data-n="'+x.name+'" data-d="1">+</button></div><strong>'+money(x.price*x.qty)+'</strong></div>').join(""):'<p class="cart-empty">No items ordered for this table yet.</p>';
  document.getElementById("cart-total").textContent=money(total);
- document.getElementById("active-table-note").textContent=selectedTable?selectedTable+" selected · "+count+" item(s) in this table's order.": "Select a table to open its menu.";
+ document.getElementById("active-table-note").textContent=selectedTable?selectedTable+" selected · "+count+" item(s) · TOTAL "+money(total): "Select a table to open its menu.";
  updateOrderElapsed();
  document.querySelectorAll("[data-top-table]").forEach(b=>{const id=b.dataset.topTable;const qty=(tableCarts[id]||[]).reduce((n,x)=>n+x.qty,0);b.classList.toggle("active",id===selectedTable);b.classList.toggle("has-order",qty>0)});
  updateOrderElapsed();
@@ -498,7 +580,7 @@ document.getElementById("clear-table").addEventListener("click",()=>{
  tableCarts[selectedTable]=[];
  delete submittedTables[selectedTable];
  saveOrders();
- drawCart();
+ drawCart();renderDailySales();
 });
 function showWhatsAppSendOptions(msg,onBothOpened){
  const panel=document.getElementById("whatsapp-send-options");
@@ -552,7 +634,8 @@ document.getElementById("site-lock-form").addEventListener("submit",function(e){
   document.getElementById("site-password").focus();
  }
 });
-drawCart();
+drawCart();renderDailySales();
+setInterval(renderDailySales,5000);
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
 }
