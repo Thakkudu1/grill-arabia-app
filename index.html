@@ -312,7 +312,7 @@ if(alarmButton)alarmButton.addEventListener("click",async()=>{
   if(status)status.textContent="Sound could not start. Turn up media volume and tap this button again.";
  }
 });
-\nfunction updateOrderElapsed(){
+function updateOrderElapsed(){
  const el=document.getElementById("order-elapsed");
  const selectedStart=selectedTable?Number(orderStartedAt[selectedTable]||0):0;
  const selectedMins=selectedStart?Math.floor((Date.now()-selectedStart)/60000):0;
@@ -335,8 +335,10 @@ if(alarmButton)alarmButton.addEventListener("click",async()=>{
   b.classList.toggle("order-danger",qty>0&&!paidTables[id]&&mins>=15);
   if(qty>0&&submittedTables[id]&&!paidTables[id]&&mins>=15)overdueExists=true;
   const status=mins>=15?"OVER TIME":mins>=10?"WAITING":"ON TIME";
-  const amount=orderTotal(tableCarts[id]||[]);
-  b.innerHTML='<span class="table-tile-name">'+(paidTables[id]?"✓ "+id:id)+(qty?'</span><span class="table-tile-amount">'+money(amount)+'</span>':'</span>')+(qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
+  const todayText=new Date().toLocaleDateString("en-IN");
+  const savedToday=getOrderHistory().filter(o=>o.date===todayText&&o.location===id).reduce((sum,o)=>sum+Number(o.total||0),0);
+  const dayAmount=savedToday+(paidTables[id]?0:orderTotal(tableCarts[id]||[]));
+  b.innerHTML='<span class="table-tile-name">'+(paidTables[id]?"✓ "+id:id)+'</span>'+(dayAmount>0?'<span class="table-tile-amount">TODAY '+money(dayAmount)+'</span>':"")+(qty&&ageText?'<span class="table-age">'+ageText+' · '+status+'</span>':"");
  });
  if(overdueExists&&Date.now()-lastAlarmAt>=30000){if(playOrderAlarm())lastAlarmAt=Date.now()}
 }
