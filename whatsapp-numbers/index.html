@@ -1,82 +1,15 @@
-<!doctype html>
-<html lang="ml">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101010"><title>WhatsApp Numbers</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#101010;color:#fff;font:16px system-ui,Arial;padding:18px;max-width:760px;margin:auto}
-h1{font-size:25px;margin:8px 0 4px;color:#ffd43b}p{color:#bbb;margin:4px 0 18px}
-.panel{background:#1c1c1c;border:1px solid #333;border-radius:16px;padding:15px;margin:14px 0}
-input,textarea,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #444;background:#292929;color:#fff;width:100%;margin:6px 0}
-button{background:#ffd43b;color:#111;font-weight:700;border:0;cursor:pointer}
-button.secondary{background:#333;color:#fff;border:1px solid #555}
-button.whatsapp{background:#1faa59;color:#fff}
-.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-.contact{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #333}
-.contact .meta{flex:1;min-width:0}.contact small{display:block;color:#aaa;overflow-wrap:anywhere}
-.contact input[type=checkbox]{width:22px;height:22px;margin:0}
-.contact button{width:auto;margin:0;padding:9px 12px}
-#list:empty:after{content:"ഇതുവരെ നമ്പറുകൾ ചേർത്തിട്ടില്ല";color:#aaa}
-.note{font-size:13px;color:#aaa;line-height:1.5}
-</style></head>
-<body>
-<h1>WhatsApp Numbers 🥰</h1><p>നിങ്ങൾക്ക് വേണ്ട ചാറ്റ് നമ്പറുകൾ മാത്രം ചേർത്ത് സൂക്ഷിക്കാം.</p>
-<section class="panel">
-<h3>പുതിയ നമ്പർ ചേർക്കുക</h3>
-<input id="name" placeholder="പേര് (ഐച്ഛികം)">
-<input id="phone" type="tel" placeholder="ഫോൺ നമ്പർ, country code സഹിതം">
-<button id="add">+ നമ്പർ ചേർക്കുക</button>
-<p class="note">ഉദാ: ഇന്ത്യയിലെ നമ്പർ 91XXXXXXXXXX എന്ന രീതിയിൽ നൽകുക.</p>
-</section>
-<section class="panel">
-<h3>മെസ്സേജ് തയ്യാറാക്കുക</h3>
-<textarea id="msg" rows="3" placeholder="അയക്കേണ്ട മെസ്സേജ് എഴുതുക..."></textarea>
-<label>ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label><input id="photo" type="file" accept="image/*">
-<p class="note">ഫോട്ടോ പങ്കിടാൻ Android Share ഉപയോഗിക്കാം. ഓരോ WhatsApp ചാറ്റിലും Send നിങ്ങൾ തന്നെ അമർത്തണം.</p>
-<div class="row"><button id="share">തിരഞ്ഞെടുത്തവയ്ക്ക് Share</button><button class="secondary" id="all">എല്ലാം തിരഞ്ഞെടുക്കുക</button></div>
-</section>
-<section class="panel">
-<div class="row" style="align-items:center"><h3 style="flex:1">നമ്പറുകൾ</h3><button class="secondary" id="clear" style="flex:0 0 auto">എല്ലാം നീക്കുക</button></div>
-<div id="list"></div>
-</section>
+<!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909"><title>WhatsApp Message Studio</title><style>
+*{box-sizing:border-box}body{margin:0;background:#090909;color:#fff;font:15px system-ui;padding:16px;max-width:820px;margin:auto}h1{color:#ffdf35}.panel{background:#171717;border:1px solid #333;border-radius:18px;padding:15px;margin:12px 0}input,textarea,button{font:inherit;border-radius:11px;padding:12px;border:1px solid #444;background:#242424;color:#fff;width:100%;margin:6px 0}button{background:#ffdf35;color:#111;font-weight:800;border:0}.green{background:#1eaa61;color:white}.dark{background:#333;color:white}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.stats{display:flex;gap:8px}.stat{background:#222;border-radius:12px;padding:10px;flex:1;text-align:center}.stat b{display:block;color:#ffdf35;font-size:20px}.contact{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #333}.meta{flex:1;min-width:0}.meta small{display:block;color:#aaa}.contact input[type=checkbox]{width:21px}.contact button{width:auto;margin:0}.note{font-size:13px;color:#aaa;line-height:1.5}</style></head><body>
+<h1>WhatsApp Message Studio ❤️</h1><p class="note">നമ്പറുകൾ തിരഞ്ഞെടുക്കുക, മെസ്സേജ് എഴുതുക, ഓരോ ചാറ്റും തുറന്ന് WhatsApp-ൽ Send സ്ഥിരീകരിക്കുക.</p>
+<div class="stats"><div class="stat"><b id="total">72</b>നമ്പറുകൾ</div><div class="stat"><b id="picked">0</b>തിരഞ്ഞെടുത്തത്</div><div class="stat"><b id="sent">0</b>Done</div></div>
+<section class="panel"><h3>മെസ്സേജ്</h3><textarea id="msg" rows="4" placeholder="അയക്കേണ്ട മെസ്സേജ് എഴുതുക..."></textarea><label>ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label><input id="photo" type="file" accept="image/*"><p class="note">ഫോട്ടോ WhatsApp-ലേക്ക് വെബ്സൈറ്റിന് നേരിട്ട് ചേർക്കാൻ കഴിയില്ല. Chat തുറന്ന ശേഷം WhatsApp attachment വഴി ഫോട്ടോ ചേർത്ത് Send അമർത്തണം.</p><div class="row"><button id="all">എല്ലാം തിരഞ്ഞെടുക്കുക</button><button class="dark" id="none">ഒഴിവാക്കുക</button></div><button class="green" id="next">അടുത്ത തിരഞ്ഞെടുത്ത നമ്പർ തുറക്കുക</button></section>
+<section class="panel"><input id="search" placeholder="നമ്പർ തിരയുക"><div id="list"></div></section>
 <script>
-const $=id=>document.getElementById(id);
-let contacts=JSON.parse(localStorage.getItem('waContactsV1')||'[]');
-function save(){localStorage.setItem('waContactsV1',JSON.stringify(contacts));render()}
-function clean(n){return n.replace(/[^0-9]/g,'')}
-function render(){
- $('list').innerHTML='';
- contacts.forEach((c,i)=>{
-  const el=document.createElement('div');el.className='contact';
-  const check=document.createElement('input');check.type='checkbox';check.className='pick';check.dataset.i=i;
-  const meta=document.createElement('div');meta.className='meta';
-  const strong=document.createElement('strong');strong.textContent=c.name||'പേര് ചേർത്തിട്ടില്ല';
-  const small=document.createElement('small');small.textContent=c.phone;
-  meta.append(strong,small);
-  const open=document.createElement('button');open.className='whatsapp';open.textContent='Chat';open.onclick=()=>openChat(c);
-  const del=document.createElement('button');del.className='secondary';del.textContent='×';del.onclick=()=>{contacts.splice(i,1);save()};
-  el.append(check,meta,open,del);$('list').append(el);
- });
-}
-function selected(){return [...document.querySelectorAll('.pick:checked')].map(x=>contacts[+x.dataset.i])}
-function openChat(c){const m=$('msg').value.trim();window.open('https://wa.me/'+c.phone+(m?'?text='+encodeURIComponent(m):''),'_blank')}
-$('add').onclick=()=>{
- const phone=clean($('phone').value);if(phone.length<8){alert('ശരിയായ ഫോൺ നമ്പർ നൽകുക');return}
- if(contacts.some(c=>c.phone===phone)){alert('ഈ നമ്പർ ഇതിനകം ചേർത്തിട്ടുണ്ട്');return}
- contacts.push({name:$('name').value.trim(),phone});$('name').value='';$('phone').value='';save()
-};
-$('all').onclick=()=>document.querySelectorAll('.pick').forEach(x=>x.checked=true);
-$('clear').onclick=()=>{if(confirm('ചേർത്ത എല്ലാ നമ്പറുകളും നീക്കട്ടേ?')){contacts=[];save()}};
-$('share').onclick=async()=>{
- const chosen=selected();if(!chosen.length){alert('ആദ്യം നമ്പറുകൾ തിരഞ്ഞെടുക്കുക');return}
- const file=$('photo').files[0],msg=$('msg').value.trim();
- try{
-  if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({title:'WhatsApp message',text:msg,files:[file]});
-  }else if(file){alert('ഈ ഫോണിൽ ഫോട്ടോ share ചെയ്യാൻ കഴിയുന്നില്ല. ഫോട്ടോ WhatsApp-ൽ ചേർക്കുക.');}
-  else if(msg){await navigator.share({text:msg});}
-  else {openChat(chosen[0]);return}
- }catch(e){if(e.name!=='AbortError')alert('Share ചെയ്യാൻ കഴിഞ്ഞില്ല. ഓരോ നമ്പറിലെയും Chat ബട്ടൺ ഉപയോഗിക്കുക.')}
-};
-render();
+const seed=["9443390261","9526547441","8608944762","7510322965","6372348226","8157822989","8940114127","9207516271","9952974396","9698747117","8078120475","9566927008","9895161565","7593936079","8943436168","9061827969","9080610191","9567646873","9544231023","9894048493","9544060762","9995439806","9447128143","9698781853","9061336165","6383247572","6238097082","9746857545","7356912928","9751567640","9633291541","8098890484","8590982978","7025542540","7994347066","7025890980","9250494509","7899890719","7510928969","9791787718","6380899832","7075065268","8124819096","9562639014","8525920552","9999851375","7708833302","9656556009","9778721026","9605575680","9656089277","7012457043","9400851393","8940382049","8893450745","8921730571","9844480051","7807958256","8714584759","8428643691","6281052966","8870416166","9746893940","8714954389","7794833595","9961887404","8078461488","9745850429","9751507349","9037929749","7012877383","8589869362"],key='waMessageStudioContactsV1', $=x=>document.getElementById(x);
+let contacts=JSON.parse(localStorage.getItem(key)||'null');if(!Array.isArray(contacts)||!contacts.length)contacts=seed.map((phone,i)=>({phone,name:'Contact '+String(i+1).padStart(2,'0'),sent:false}));
+function selected(){return [...document.querySelectorAll('.pick:checked')].map(x=>+x.dataset.i)}
+function save(){localStorage.setItem(key,JSON.stringify(contacts));render()}
+function openChat(i){let m=$('msg').value.trim();window.open('https://wa.me/91'+contacts[i].phone+(m?'?text='+encodeURIComponent(m):''),'_blank')}
+function render(){let q=$('search').value.trim();$('list').innerHTML='';contacts.forEach((c,i)=>{if(q&&!c.phone.includes(q))return;let e=document.createElement('div');e.className='contact';let cb=document.createElement('input');cb.type='checkbox';cb.className='pick';cb.dataset.i=i;let d=document.createElement('div');d.className='meta';let b=document.createElement('b');b.textContent=c.name;let s=document.createElement('small');s.textContent='+91 '+c.phone+' · '+(c.sent?'Done':'ബാക്കി');d.append(b,s);let chat=document.createElement('button');chat.className='green';chat.textContent='Chat';chat.onclick=()=>openChat(i);let done=document.createElement('button');done.className='dark';done.textContent=c.sent?'✓':'Done';done.onclick=()=>{c.sent=!c.sent;save()};e.append(cb,d,chat,done);$('list').append(e)});$('total').textContent=contacts.length;$('sent').textContent=contacts.filter(c=>c.sent).length;$('picked').textContent=selected().length;document.querySelectorAll('.pick').forEach(x=>x.onchange=()=>$('picked').textContent=selected().length)}
+$('all').onclick=()=>{document.querySelectorAll('.pick').forEach(x=>x.checked=true);$('picked').textContent=selected().length};$('none').onclick=()=>{document.querySelectorAll('.pick').forEach(x=>x.checked=false);$('picked').textContent=0};$('next').onclick=()=>{let ids=selected();if(!ids.length)return alert('ആദ്യം നമ്പറുകൾ തിരഞ്ഞെടുക്കുക');let i=ids.find(i=>!contacts[i].sent);if(i===undefined)return alert('എല്ലാം Done ആയി');openChat(i)};$('search').oninput=render;render();
 </script></body></html>
