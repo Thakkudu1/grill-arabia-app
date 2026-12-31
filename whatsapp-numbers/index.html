@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010"><title>WhatsApp Numbers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101010;color:#fff;font:16px system-ui,Arial;padding:18px;max-width:760px;margin:auto}
+h1{font-size:25px;margin:8px 0 4px;color:#ffd43b}p{color:#bbb;margin:4px 0 18px}
+.panel{background:#1c1c1c;border:1px solid #333;border-radius:16px;padding:15px;margin:14px 0}
+input,textarea,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #444;background:#292929;color:#fff;width:100%;margin:6px 0}
+button{background:#ffd43b;color:#111;font-weight:700;border:0;cursor:pointer}
+button.secondary{background:#333;color:#fff;border:1px solid #555}
+button.whatsapp{background:#1faa59;color:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.contact{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #333}
+.contact .meta{flex:1;min-width:0}.contact small{display:block;color:#aaa;overflow-wrap:anywhere}
+.contact input[type=checkbox]{width:22px;height:22px;margin:0}
+.contact button{width:auto;margin:0;padding:9px 12px}
+#list:empty:after{content:"ഇതുവരെ നമ്പറുകൾ ചേർത്തിട്ടില്ല";color:#aaa}
+.note{font-size:13px;color:#aaa;line-height:1.5}
+</style></head>
+<body>
+<h1>WhatsApp Numbers 🥰</h1><p>നിങ്ങൾക്ക് വേണ്ട ചാറ്റ് നമ്പറുകൾ മാത്രം ചേർത്ത് സൂക്ഷിക്കാം.</p>
+<section class="panel">
+<h3>പുതിയ നമ്പർ ചേർക്കുക</h3>
+<input id="name" placeholder="പേര് (ഐച്ഛികം)">
+<input id="phone" type="tel" placeholder="ഫോൺ നമ്പർ, country code സഹിതം">
+<button id="add">+ നമ്പർ ചേർക്കുക</button>
+<p class="note">ഉദാ: ഇന്ത്യയിലെ നമ്പർ 91XXXXXXXXXX എന്ന രീതിയിൽ നൽകുക.</p>
+</section>
+<section class="panel">
+<h3>മെസ്സേജ് തയ്യാറാക്കുക</h3>
+<textarea id="msg" rows="3" placeholder="അയക്കേണ്ട മെസ്സേജ് എഴുതുക..."></textarea>
+<label>ഫോട്ടോ തിരഞ്ഞെടുക്കുക</label><input id="photo" type="file" accept="image/*">
+<p class="note">ഫോട്ടോ പങ്കിടാൻ Android Share ഉപയോഗിക്കാം. ഓരോ WhatsApp ചാറ്റിലും Send നിങ്ങൾ തന്നെ അമർത്തണം.</p>
+<div class="row"><button id="share">തിരഞ്ഞെടുത്തവയ്ക്ക് Share</button><button class="secondary" id="all">എല്ലാം തിരഞ്ഞെടുക്കുക</button></div>
+</section>
+<section class="panel">
+<div class="row" style="align-items:center"><h3 style="flex:1">നമ്പറുകൾ</h3><button class="secondary" id="clear" style="flex:0 0 auto">എല്ലാം നീക്കുക</button></div>
+<div id="list"></div>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+let contacts=JSON.parse(localStorage.getItem('waContactsV1')||'[]');
+function save(){localStorage.setItem('waContactsV1',JSON.stringify(contacts));render()}
+function clean(n){return n.replace(/[^0-9]/g,'')}
+function render(){
+ $('list').innerHTML='';
+ contacts.forEach((c,i)=>{
+  const el=document.createElement('div');el.className='contact';
+  const check=document.createElement('input');check.type='checkbox';check.className='pick';check.dataset.i=i;
+  const meta=document.createElement('div');meta.className='meta';
+  const strong=document.createElement('strong');strong.textContent=c.name||'പേര് ചേർത്തിട്ടില്ല';
+  const small=document.createElement('small');small.textContent=c.phone;
+  meta.append(strong,small);
+  const open=document.createElement('button');open.className='whatsapp';open.textContent='Chat';open.onclick=()=>openChat(c);
+  const del=document.createElement('button');del.className='secondary';del.textContent='×';del.onclick=()=>{contacts.splice(i,1);save()};
+  el.append(check,meta,open,del);$('list').append(el);
+ });
+}
+function selected(){return [...document.querySelectorAll('.pick:checked')].map(x=>contacts[+x.dataset.i])}
+function openChat(c){const m=$('msg').value.trim();window.open('https://wa.me/'+c.phone+(m?'?text='+encodeURIComponent(m):''),'_blank')}
+$('add').onclick=()=>{
+ const phone=clean($('phone').value);if(phone.length<8){alert('ശരിയായ ഫോൺ നമ്പർ നൽകുക');return}
+ if(contacts.some(c=>c.phone===phone)){alert('ഈ നമ്പർ ഇതിനകം ചേർത്തിട്ടുണ്ട്');return}
+ contacts.push({name:$('name').value.trim(),phone});$('name').value='';$('phone').value='';save()
+};
+$('all').onclick=()=>document.querySelectorAll('.pick').forEach(x=>x.checked=true);
+$('clear').onclick=()=>{if(confirm('ചേർത്ത എല്ലാ നമ്പറുകളും നീക്കട്ടേ?')){contacts=[];save()}};
+$('share').onclick=async()=>{
+ const chosen=selected();if(!chosen.length){alert('ആദ്യം നമ്പറുകൾ തിരഞ്ഞെടുക്കുക');return}
+ const file=$('photo').files[0],msg=$('msg').value.trim();
+ try{
+  if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({title:'WhatsApp message',text:msg,files:[file]});
+  }else if(file){alert('ഈ ഫോണിൽ ഫോട്ടോ share ചെയ്യാൻ കഴിയുന്നില്ല. ഫോട്ടോ WhatsApp-ൽ ചേർക്കുക.');}
+  else if(msg){await navigator.share({text:msg});}
+  else {openChat(chosen[0]);return}
+ }catch(e){if(e.name!=='AbortError')alert('Share ചെയ്യാൻ കഴിഞ്ഞില്ല. ഓരോ നമ്പറിലെയും Chat ബട്ടൺ ഉപയോഗിക്കുക.')}
+};
+render();
+</script></body></html>
